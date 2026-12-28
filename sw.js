@@ -1,6 +1,6 @@
 // PianoVibe offline support: keeps the app, its sounds, voice and icons on the device.
 // Change VERSION whenever you upload new files. Devices then show "A new version is ready" with an Update button.
-const VERSION = "pianovibe-v9";
+const VERSION = "pianovibe-v10";
 const FILES = ["./", "index.html", "voice.json", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",   "samples/A3.mp3",  "samples/A4.mp3",  "samples/A5.mp3",  "samples/A6.mp3",  "samples/C3.mp3",  "samples/C4.mp3",  "samples/C5.mp3",  "samples/C6.mp3",  "samples/C7.mp3",  "samples/Ds3.mp3",  "samples/Ds4.mp3",  "samples/Ds5.mp3",  "samples/Ds6.mp3",  "samples/Fs3.mp3",  "samples/Fs4.mp3",  "samples/Fs5.mp3",  "samples/Fs6.mp3"];
 
 self.addEventListener("install", e => {

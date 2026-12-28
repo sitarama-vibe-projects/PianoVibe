@@ -86,6 +86,15 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .feedback { min-height: 1.6em; font-weight: 700; }
 .feedback.good { color: var(--good); } .feedback.bad { color: #fca5a5; } .feedback.info { color: var(--target); }
 .staff { width: 100%; height: 150px; display: block; background: var(--stage); border-radius: 10px; }
+.pic { width: 100%; max-width: 460px; height: auto; display: block; margin: 6px auto 2px; background: var(--stage); border-radius: 10px; }
+.stepnav { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.stepnav .btn { background: transparent; border: 1px solid var(--line); min-height: 38px; padding: 6px 14px; font-size: .92rem; }
+.stepnav .btn:disabled { opacity: .35; }
+.mic-tog { white-space: nowrap; font-size: .9rem; }
+.mic-tog.on { background: #064e3b; color: #a7f3d0; animation: micpulse 1.8s infinite; }
+.dot.live { animation: micpulse 1.8s infinite; }
+@keyframes micpulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.6); } 70% { box-shadow: 0 0 0 8px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+@media (prefers-reduced-motion: reduce) { .mic-tog.on, .dot.live { animation: none; } }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .actions .grow { margin-left: auto; }
 .result { text-align: center; align-items: center; }
@@ -430,6 +439,7 @@ details.unit .lesson { background: var(--bg); }
       <button class="btn" id="exit" aria-label="Close">✕</button>
       <div class="track" aria-hidden="true"><i id="progress"></i></div>
       <span id="step-count" class="stars"></span>
+      <button class="btn mic-tog" id="mic-tog" hidden></button>
       <button class="icon-btn" id="btn-mute2" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
     </div>
     <div class="card" id="step-card">
@@ -438,10 +448,12 @@ details.unit .lesson { background: var(--bg); }
       <button class="more" id="step-more" hidden>More</button>
       <p class="tip" id="step-full" hidden></p>
       <p class="tip" id="step-tip" hidden></p>
+      <svg class="pic" id="pic" role="img" hidden></svg>
       <svg class="staff" id="staff" role="img" aria-label="Music staff"></svg>
       <p class="feedback" id="feedback" aria-live="polite"></p>
       <div class="modebar" id="modebar" hidden></div>
       <div class="actions" id="step-actions"></div>
+      <div class="stepnav"><button class="btn" id="step-back">‹ Back</button><button class="btn" id="step-retry">↺ Try again</button></div>
     </div>
   </section>
 
@@ -579,7 +591,7 @@ const drill = (pool, o = {}) => ({
   text: o.text || (o.hints === false ? "No yellow keys this time. Read each note on the staff and play it. If you miss twice, the key lights up to help." : "Play each yellow key. The notes come in a mixed order, so watch carefully.")
 });
 const quiz = (pool, o = {}) => ({ type: "name", pool, count: o.count || 8, clef: o.clef, title: o.title || "Name that note", text: o.text || "Look at the note on the staff and tap its letter name." });
-const talk = (title, text, keys) => ({ type: "talk", title, text, keys });
+const talk = (title, text, keys, pic) => ({ type: "talk", title, text, keys, pic });
 // Each song's chords, as chord:beats in order. The backing plays these under the tune.
 const CHARTS = {
   "Hot Cross Buns": "C:8 C:2 G:2 C:1 G:1 C:2",
@@ -646,7 +658,7 @@ const COURSE = [
       talk("The black keys make a pattern", "Look at the black keys. They come in groups of two and groups of three, over and over. That pattern is how pianists find every note.", [49, 51, 54, 56, 58, 61, 63, 66, 68, 70]),
       talk("C sits next to two black keys", "Every white key just to the left of a group of two black keys is called C. There are many Cs on the piano.", [48, 60, 72]),
       { type: "find", pc: 0, title: "Play any C", text: "Find a white key just left of two black keys and play it." },
-      talk("Middle C", "The C closest to the middle of your piano is called Middle C. It's your home base. On a full piano it's usually right in front of the brand name.", [60]),
+      talk("Middle C", "The C closest to the middle of your piano is called Middle C. It's your home base. On a full piano it's usually right in front of the brand name.", [60], "middlec"),
       { type: "find", note: 60, title: "Play Middle C", text: "Find Middle C and play it." }
     ] },
     { id: "fingers", title: "Finger numbers", sub: "Numbers for both hands, right hand C position", steps: [
@@ -658,7 +670,7 @@ const COURSE = [
   ] },
   { title: "Right hand: C D E F G", desc: "Learn five notes, one at a time, on the treble staff", lessons: [
     { id: "rh-cd", title: "C and D", sub: "Your first two notes on the staff", steps: [
-      talk("The treble staff", "Music is written on five lines called a staff. Right-hand notes are written on the treble staff, which starts with a curly sign called the treble clef. The higher a note sits on the staff, the higher it sounds."),
+      talk("The treble staff", "Music is written on five lines called a staff. Right-hand notes are written on the treble staff, which starts with a curly sign called the treble clef. The higher a note sits on the staff, the higher it sounds.", null, "treble"),
       meet(60, "right", 1), meet(62, "right", 2),
       drill([60, 62], { count: 8 }), drill([60, 62], { hints: false, count: 6 })
     ] },
@@ -688,26 +700,26 @@ const COURSE = [
   ] },
   { title: "Rhythm", desc: "How long to hold each note", lessons: [
     { id: "r-quarter", title: "The beat", sub: "Quarter notes: one beat each", steps: [
-      talk("Feel the beat", "Music has a steady beat, like a heartbeat. You'll hear a click on every beat. Count along: one, two, three, four."),
-      talk("Quarter notes", "A quarter note is a filled-in note with a stem. It lasts one beat. Play it on the click, then let go.", [60]),
+      talk("Feel the beat", "Music has a steady beat, like a heartbeat. You'll hear a click on every beat. Count along: one, two, three, four.", null, "beat"),
+      talk("Quarter notes", "A quarter note is a filled-in note with a stem. It lasts one beat. Play it on the click, then let go.", [60], "values:q"),
       rhythm("Listen: quarter notes", "C4 C4 C4 C4 | C4 C4 C4 C4", "Listen to the clicks. Each note lasts one beat.", "listen"),
       rhythm("Play: quarter notes", "C4 C4 C4 C4 | C4 C4 C4 C4", "Play Middle C on every click."),
       rhythm("Play: C, D and E", "C4 D4 C4 D4 | E4 E4 E4 E4", "Now with C, D and E. One beat each.")
     ] },
     { id: "r-half", title: "Half notes", sub: "Hold for two beats", steps: [
-      talk("Half notes", "A half note is hollow with a stem. It lasts two beats. Play it on one, then hold it while you count two.", [60]),
+      talk("Half notes", "A half note is hollow with a stem. It lasts two beats. Play it on one, then hold it while you count two.", [60], "values:h"),
       rhythm("Listen: half notes", "C4/2 C4/2 | C4 C4 C4/2", "Listen. The hollow notes ring for two beats.", "listen"),
       rhythm("Play: half notes", "C4/2 C4/2 | C4 C4 C4/2", "Play on the click, and hold the half notes for two beats."),
       rhythm("Play: mixing", "E4/2 D4/2 | C4 D4 E4/2 | E4 D4 C4 D4 | C4/2 C4/2", "Quarter notes and half notes together.")
     ] },
     { id: "r-whole", title: "Whole notes", sub: "Hold for four beats", steps: [
-      talk("Whole notes", "A whole note is hollow with no stem. It lasts four beats. Play it, then hold it while you count one, two, three, four.", [60, 64, 67]),
+      talk("Whole notes", "A whole note is hollow with no stem. It lasts four beats. Play it, then hold it while you count one, two, three, four.", [60, 64, 67], "values:w"),
       rhythm("Listen: whole notes", "C4/4 | E4/4 | G4/4 | C4/4", "Listen. Each note rings for four beats.", "listen"),
       rhythm("Play: whole notes", "C4/4 | E4/4 | G4/4 | C4/4", "Play each note once and hold it for four clicks."),
       rhythm("Play: all three", "C4 D4 E4/2 | G4/4 | E4 D4 C4/2 | C4/4", "Quarter, half and whole notes together.")
     ] },
     { id: "r-eighth", title: "Eighth notes", sub: "Two notes in one beat", steps: [
-      talk("Eighth notes", "Eighth notes come in pairs. Each one lasts half a beat, so two fit in one click. Count one and, two and.", [60]),
+      talk("Eighth notes", "Eighth notes come in pairs. Each one lasts half a beat, so two fit in one click. Count one and, two and.", [60], "values:e"),
       rhythm("Listen: eighth notes", "C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 | C4 C4 C4/2", "Listen. Two quick notes fit in each click.", "listen", 60),
       rhythm("Play: eighth notes", "C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 | C4 C4 C4/2", "Play two quick notes on each click.", "play", 60)
     ] },
@@ -735,7 +747,7 @@ const COURSE = [
   ] },
   { title: "Left hand: C D E F G", desc: "The same five notes, lower down, on the bass staff", lessons: [
     { id: "lh-cd", title: "Left hand: C and D", sub: "The bass staff and left hand C position", steps: [
-      talk("Your left hand", "Your left hand uses the same finger numbers: thumb is 1, little finger is 5. Low notes are written on the bass staff, which starts with the bass clef: a curl with two dots."),
+      talk("Your left hand", "Your left hand uses the same finger numbers: thumb is 1, little finger is 5. Low notes are written on the bass staff, which starts with the bass clef: a curl with two dots.", null, "bass"),
       talk("Left hand C position", "Put your left little finger on the C below Middle C. We'll call it Low C. Rest finger 4 on D, 3 on E, 2 on F and your thumb on G.", [48, 50, 52, 53, 55]),
       meet(48, "left", 5), meet(50, "left", 4),
       drill([48, 50], { count: 8 }), drill([48, 50], { hints: false, count: 6 })
@@ -771,7 +783,7 @@ const COURSE = [
   ] },
   { title: "Both hands", desc: "Take turns, then play together", lessons: [
     { id: "both-turns", title: "Hands take turns", sub: "Right hand, then left hand", steps: [
-      talk("Both hands at the piano", "Put your left hand in C position on Low C and your right hand in C position on Middle C. The music now uses both staffs: treble on top for the right hand, bass below for the left.", [48, 50, 52, 53, 55, 60, 62, 64, 65, 67]),
+      talk("Both hands at the piano", "Put your left hand in C position on Low C and your right hand in C position on Middle C. The music now uses both staffs: treble on top for the right hand, bass below for the left.", [48, 50, 52, 53, 55, 60, 62, 64, 65, 67], "grand"),
       drill([48, 52, 55, 60, 64, 67], { count: 10 }),
       ...song("Echo", "C4 D4 E4/2 | C3 D3 E3/2 | E4 F4 G4/2 | E3 F3 G3/2 | G4 F4 E4 D4 | G3 F3 E3 D3 | C4/2 C3/2", null, "Your right hand plays a little tune, then your left hand copies it lower down, like an echo.")
     ] },
@@ -802,7 +814,7 @@ const COURSE = [
       { type: "play", title: "Play: left-hand scale", text: "Watch the finger numbers, especially finger 3 crossing over.", notes: tune(SCALE_LH) }
     ] },
     { id: "chord-c", title: "The C chord", sub: "Three notes together", steps: [
-      talk("What is a chord?", "A chord is three or more notes played at the same time. Chords make the music sound full.", [48, 52, 55]),
+      talk("What is a chord?", "A chord is three or more notes played at the same time. Chords make the music sound full.", [48, 52, 55], "chord"),
       talk("The C chord", "Put your left hand in C position. Press fingers 5, 3 and 1 together: Low C, E and G. That's the C chord.", [48, 52, 55]),
       { type: "play", title: "Play the C chord", text: "Press all three yellow keys at the same time.", notes: tune(`${CH.C}/2/${CHF.C} ${CH.C}/2/${CHF.C} ${CH.C}/2/${CHF.C} ${CH.C}/4/${CHF.C}`) }
     ] },
@@ -818,7 +830,7 @@ const COURSE = [
   ] },
   { title: "Black keys", desc: "Sharps and flats, then the final challenge", lessons: [
     { id: "black-cd", title: "C sharp and D sharp", sub: "The group of two black keys", steps: [
-      talk("Black keys have two names", "A black key is the sharp of the white key on its left, and the flat of the white key on its right. So the black key between C and D is called C sharp, or D flat.", [61, 63]),
+      talk("Black keys have two names", "A black key is the sharp of the white key on its left, and the flat of the white key on its right. So the black key between C and D is called C sharp, or D flat.", [61, 63], "sharp"),
       meet(61, "right", 2), meet(63, "right", 3),
       drill([61, 63], { count: 6, nofingers: true }), drill([60, 61, 62, 63, 64], { count: 10, nofingers: true }),
       ...song("Climb the keys", "C4/1/1 C#4/1/2 D4/1/3 D#4/1/4 E4/2/5 D#4/1/4 D4/1/3 C#4/1/2 C4/2/1")
@@ -1230,6 +1242,14 @@ function speak(text, force) {
 }
 function renderVoiceOptions() { $("opt-voicerate").value = String(saved.opts.voiceRate || 0.85); }
 try { speechSynthesis.addEventListener("voiceschanged", () => { if (view === "settings") renderVoiceOptions(); }); } catch (e) {}
+// Wait until the voice has finished (plus a short, natural pause) before moving on
+const speechBusy = () => { if (voicePlaying) return true; try { return speechSynthesis.speaking; } catch (e) { return false; } };
+function whenQuiet(fn, pause = 600, max = 8000) {
+  const t0 = Date.now();
+  const tick = () => { if (speechBusy() && Date.now() - t0 < max) return setTimeout(tick, 100); setTimeout(fn, pause); };
+  tick();
+}
+const speakNext = text => whenQuiet(() => speak(text), 250);
 const hush = () => {
   try { speechSynthesis.cancel(); } catch (e) {}
   voiceQueue = []; voicePlaying = false;
@@ -1441,15 +1461,17 @@ function updateCheck(text) {
   const m = setupMethod();
   let cls = "", label = "On-screen keys";
   if (midiOk) { cls = "ok"; label = "Piano connected"; }
-  else if (mic.on) { cls = "ok"; label = "Listening"; }
+  else if (mic.on) { cls = "ok live"; label = m === "mic" ? "■ Stop listening" : "Listening"; }
   else if (m === "midi") { cls = "warn"; label = "No piano found"; }
-  else if (m === "mic") { cls = "warn"; label = micAllowed() ? "Tap to listen" : "Mic unavailable"; }
+  else if (m === "mic") { cls = "warn"; label = micAllowed() ? "🎤 Start listening" : "Mic unavailable"; }
   $("conn-dot").className = "dot " + cls;
   $("chip-text").textContent = label;
+  if (mic.starting && m === "mic") label = "Starting…";
+  renderMicToggle();
   if (view === "settings") renderSettings();
 }
 $("chip").addEventListener("click", () => {
-  if (setupMethod() === "mic" && !mic.on && micAllowed()) return startMic();
+  if (setupMethod() === "mic" && micAllowed() && midiState !== "connected") return toggleListening();
   openSetup("method", true);
 });
 $("opt-voicerate").addEventListener("change", e => { saved.opts.voiceRate = +e.target.value; store(); });
@@ -1588,7 +1610,44 @@ function startSong(i) {
   const g = SONGS[i];
   startLesson(-1, 0, { id: "song-" + i, free: true, title: g.title, sub: g.combo, steps: song(g.title, g.str, g.pos) });
 }
+
+// ---------- Listening on/off from anywhere, and a friendly nudge before lessons ----------
+let micDeclined = false;
+function toggleListening() {
+  if (mic.starting) return;
+  if (mic.on) { micDeclined = false; return stopMic(); }
+  if (!micAllowed()) return openSetup("method", true);
+  if (!localStorage.getItem(MIC_OK)) return openSetup("mic", true);   // first time: the guided test
+  startMic();
+}
+function renderMicToggle() {
+  const b = $("mic-tog"), show = setupMethod() === "mic" && micAllowed() && midiState !== "connected";
+  b.hidden = !show; if (!show) return;
+  b.classList.toggle("on", mic.on);
+  b.textContent = mic.starting ? "Starting…" : mic.on ? "■ Stop" : "🎤 Listen";
+  b.setAttribute("aria-label", mic.on ? "Stop listening" : "Start listening");
+  b.setAttribute("aria-pressed", mic.on ? "true" : "false");
+}
+$("mic-tog").addEventListener("click", toggleListening);
+const needMicPrompt = () => setupMethod() === "mic" && micAllowed() && !mic.on && !mic.starting && !micDeclined && midiState !== "connected";
+function askMic(go) {
+  modal("Turn on listening?", "Listening is off, so PianoVibe can't hear your piano. Turn it on and the app checks each note you play. You can stop it any time with the Stop listening button.", [
+    { label: "Cancel" },
+    { label: "Use on-screen keys", fn: () => { micDeclined = true; go(); } },
+    { label: "🎤 Start listening", cls: "primary", fn: () => listenThen(go) }
+  ]);
+}
+async function listenThen(go) {
+  if (!localStorage.getItem(MIC_OK)) return openSetup("mic", true);
+  await startMic();
+  if (mic.on) return go();
+  modal("The microphone didn't start", $("mic-text").textContent, [
+    { label: "Use on-screen keys", fn: () => { micDeclined = true; go(); } },
+    { label: "Try again", cls: "primary", fn: () => listenThen(go) }
+  ]);
+}
 function startLesson(i, step = 0, custom = null) {
+  if (needMicPrompt()) return askMic(() => startLesson(i, step, custom));
   audio();
   hideAll();
   lesson = custom || LESSONS[i]; if (!custom) li = i; si = step; scores = []; view = "lesson"; lastActive = Date.now();
@@ -1694,7 +1753,7 @@ function renderStep() {
   } else if (s.type === "play" || s.type === "drill") {
     $("step-tip").textContent = s.type === "drill" ? (s.hints ? "Notes turn green as you play them." : "Look at the yellow note on the staff.") : "Notes turn green as you play them. Wrong keys flash red.";
     if (s.type === "drill") setFeedback(counter(), "info");
-    actions([...(s.type === "play" ? [{ label: "Hear it", fn: () => demo(s.notes, s.backing) }] : []), { label: "Start over", fn: renderStep }]);
+    if (s.type === "play") actions([{ label: "Hear it", fn: () => demo(s.notes, s.backing) }]); else actions([]);
   } else if (s.type === "name") {
     setFeedback(counter(), "info");
     renderLetters();
@@ -1707,6 +1766,11 @@ function renderStep() {
     actions([{ label: "Start", cls: "primary grow", fn: () => { startEar(); actions([{ label: "Hear it again", fn: () => playEarNote(0) }]); } }]);
   }
   renderModebar(s);
+  $("step-back").disabled = si === 0;
+  $("step-back").hidden = lesson.steps.length < 2;
+  $("step-retry").hidden = s.type === "talk" || s.type === "listen";
+  $("pic").toggleAttribute("hidden", !s.pic);
+  if (s.pic) drawPic(s.pic);
   drawStaff(); markKeys();
   speak(s.title + ". " + s.text);
   $("main").scrollTop = 0;
@@ -1734,6 +1798,9 @@ function renderLetters() {
   });
   box.appendChild(wrap);
 }
+function prevStep() { if (lesson && si > 0) { hush(); si--; renderStep(); } }
+$("step-back").addEventListener("click", prevStep);
+$("step-retry").addEventListener("click", () => { hush(); renderStep(); });
 function nextStep() {
   hush(); logPractice();
   if (si < lesson.steps.length - 1) { si++; renderStep(); return; }
@@ -1758,7 +1825,7 @@ function finishStep() {
   st.done = true;
   const acc = Math.round(n / (n + st.wrong) * 100);
   const stars = acc >= 90 ? 3 : acc >= 70 ? 2 : 1;
-  scores.push(stars);
+  scores[si] = stars;
   if (s.type === "play" && s.backing && saved.id) {
     const k = s.title.replace(/^Play: /, ""), h = saved.songs[k] || (saved.songs[k] = []);
     h.push({ at: Date.now(), acc, stars }); if (h.length > 30) h.shift(); store();
@@ -1788,7 +1855,7 @@ function onPlayed(m) {
       st.done = true; flash(m, "ok");
       const msg = praise() + " That's " + (s.note != null ? noteTitle(m) : letterOf(m)) + ".";
       setFeedback(msg, "good"); speak(msg); markKeys();
-      setTimeout(() => { if (lesson && lesson.steps[si] === s) nextStep(); }, 1300);
+      setTimeout(() => whenQuiet(() => { if (lesson && lesson.steps[si] === s) nextStep(); }, 700), 300);
     } else {
       flash(m, "bad");
       setFeedback(...(s.note != null ? wrongHint(m, s.note) : [`That's ${said(letterOf(m))}. Try the white key just left of two black keys.`, "bad"]));
@@ -1801,7 +1868,7 @@ function onPlayed(m) {
         st.done = true; markKeys();
         const msg = `${praise()} You know ${noteTitle(m)}.`;
         setFeedback(msg, "good"); speak(msg);
-        setTimeout(() => { if (lesson && lesson.steps[si] === s) nextStep(); }, 1300);
+        setTimeout(() => whenQuiet(() => { if (lesson && lesson.steps[si] === s) nextStep(); }, 700), 300);
       } else setFeedback(`${st.count} of 3. Again!`, "good");
     } else { flash(m, "bad"); setFeedback(...wrongHint(m, s.note)); }
   } else if (s.type === "speed") {
@@ -1880,9 +1947,10 @@ function stopDemo() {
   if (demoing) { demoing = false; document.querySelectorAll(".key.active").forEach(k => k.classList.remove("active")); }
 }
 
+const lessonStars = () => { const v = scores.filter(x => x != null); return v.length ? Math.min(...v) : 3; };
 function finishLesson() {
   if (lesson.free) {
-    const stars = scores.length ? Math.min(...scores) : 3;
+    const stars = lessonStars();
     logPractice(); $("progress").style.width = "100%";
     if (stars === 3) celebrate();
     if (lesson.game) {
@@ -1903,13 +1971,13 @@ function finishLesson() {
       { label: "Play again", cls: "primary", fn: () => startSong(songIdx) }
     ]);
   }
-  const stars = scores.length ? Math.min(...scores) : 3;
+  const stars = lessonStars();
   const prev = saved.done[lesson.id];
   saved.done[lesson.id] = { stars: Math.max(stars, prev ? prev.stars : 0), attempts: (prev && prev.attempts || 0) + 1, last: Date.now() };
   saved.resume = null; logPractice();
   store();
   if (stars === 3) celebrate();
-  setTimeout(() => checkBadges({ stars }), 900);
+  setTimeout(() => whenQuiet(() => checkBadges({ stars }), 300), 300);
   const hasNext = li + 1 < LESSONS.length;
   $("progress").style.width = "100%";
   const title = lesson.title;
@@ -1990,6 +2058,87 @@ function drawStaff(playingIdx) {
     if (!hideNames) svg.appendChild(el("text", { x, y: H - 6, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: col }, label));
   });
   if (start > 0) svg.appendChild(el("text", { x: left - 6, y: 16, fill: "#94a3b8", "font-size": 12 }, "…"));
+}
+
+// ---------- Labelled pictures: staff, clefs, note lengths, sharps and chords ----------
+function drawPic(kind) {
+  const svg = $("pic"), Y = "#fde047", INK = "#e2e8f0", DIM = "#64748b", LN = "#94a3b8", g = 10;
+  const [k, arg] = kind.split(":");
+  let H = 160, o = "";
+  const t = (x, y, txt, a = {}) => o += `<text x="${x}" y="${y}" fill="${a.c || INK}" font-size="${a.s || 13.5}" text-anchor="${a.a || "start"}" font-weight="${a.w || 400}">${txt}</text>`;
+  const gl = (x, y, ch, size, c) => o += `<text x="${x}" y="${y}" font-size="${size}" fill="${c}" font-family="'Noto Music', serif">${ch}</text>`;
+  const ln = (x1, y1, x2, y2, c = LN, w = 1.2) => o += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+  const staff = (top, x1 = 8, x2 = 332) => { for (let i = 0; i < 5; i++) ln(x1, top + i * g, x2, top + i * g); };
+  const point = (x1, y1, x2, y2) => { ln(x1, y1, x2, y2, Y, 1.4); o += `<circle cx="${x2}" cy="${y2}" r="2.6" fill="${Y}"/>`; };
+  // a note head; d = beats (4 whole, 2 half, 1 quarter); stem up
+  const note = (x, y, d = 1, c = INK, stem = true) => {
+    const open = d >= 2;
+    o += `<ellipse cx="${x}" cy="${y}" rx="${g * .66}" ry="${g * .46}" transform="rotate(-20 ${x} ${y})" fill="${open ? "none" : c}" stroke="${c}" stroke-width="${open ? 2.2 : 1}"/>`;
+    if (d < 4 && stem) ln(x + g * .6, y, x + g * .6, y - g * 3.3, c, 1.6);
+  };
+  const treble = (top, c) => gl(12, top + 4 * g + g * .9, "𝄞", g * 6.4, c);
+  const bass = (top, c) => gl(12, top + 4 * g - g * 1.05, "𝄢", g * 3.9, c);
+  if (k === "treble") {
+    const top = 44; staff(top); treble(top, Y);
+    t(332, 30, "5 lines = the staff", { a: "end", c: LN });
+    ["C", "D", "E", "F", "G"].forEach((L, i) => { const x = 130 + i * 40, y = top + 4 * g + g - i * g / 2; if (i === 0) ln(x - 11, y, x + 11, y); note(x, y); t(x, 122, L, { a: "middle", w: 700 }); });
+    point(30, 132, 30, 116); t(6, 148, "Treble clef", { c: Y, w: 700 }); t(6, 160, "right hand", { c: LN, s: 12 });
+    t(210, 148, "Higher on the staff = higher sound", { a: "middle", c: LN, s: 12 }); H = 168;
+  } else if (k === "bass") {
+    const top = 44; staff(top); bass(top, Y);
+    ["C", "D", "E", "F", "G"].forEach((L, i) => { const x = 130 + i * 40, y = top + 4 * g - (3 + i) * g / 2; note(x, y); t(x, 122, L, { a: "middle", w: 700 }); });
+    point(32, 132, 32, 100); t(6, 148, "Bass clef: a curl with two dots", { c: Y, w: 700 }); t(6, 160, "left hand, lower notes", { c: LN, s: 12 });
+    H = 168;
+  } else if (k === "grand") {
+    const T = 30, B = 100; staff(T, 22); staff(B, 22); treble(T, INK); o = o.replace(/x="12"/, 'x="26"');
+    gl(26, B + 4 * g - g * 1.05, "𝄢", g * 3.9, INK);
+    o += `<path d="M16 ${T} q -9 ${(B + 40 - T) / 4} 0 ${(B + 40 - T) / 2} q -9 ${(B + 40 - T) / 4} 0 ${(B + 40 - T) / 2}" stroke="${Y}" stroke-width="2.4" fill="none"/>`;
+    t(332, 22, "Treble staff: right hand", { a: "end", w: 700 }); t(332, 162, "Bass staff: left hand", { a: "end", w: 700 });
+    ln(229, 80, 251, 80); note(240, 80, 1, Y); t(224, 84, "Middle C", { a: "end", c: Y, s: 12 });
+    t(6, 162, "Brace: joins both", { c: Y }); H = 170;
+  } else if (k === "middlec") {
+    const top = 34; staff(top); treble(top, INK);
+    ln(159, top + 50, 181, top + 50, Y, 1.6); note(170, top + 50, 1, Y);
+    point(196, 112, 182, top + 51); t(200, 116, "Middle C", { c: Y, w: 700 });
+    t(200, 130, "sits on its own short line", { c: LN, s: 12 }); t(200, 143, "below the treble staff", { c: LN, s: 12 }); H = 156;
+  } else if (k === "beat") {
+    const top = 40; staff(top); treble(top, DIM);
+    gl(52, top + 2 * g - 1, "4", 22, Y); gl(52, top + 4 * g - 1, "4", 22, Y);
+    [0, 1, 2, 3].forEach(i => { note(110 + i * 34, top + 3 * g); t(110 + i * 34, 108, i + 1, { a: "middle", w: 700, c: Y }); });
+    ln(245, top, 245, top + 4 * g, INK, 1.6);
+    [0, 1].forEach(i => note(268 + i * 34, top + 3 * g, 2)); ln(326, top, 326, top + 4 * g, INK, 1.6); ln(330, top, 330, top + 4 * g, INK, 3);
+    t(6, 130, "4 over 4: four beats in every bar", { c: Y }); point(60, 120, 60, top + 4 * g + 4);
+    t(245, 130, "Bar line", { a: "middle", c: Y }); point(245, 120, 245, top + 4 * g + 3);
+    t(6, 148, "Count 1, 2, 3, 4 with the click", { c: LN, s: 12 }); H = 158;
+  } else if (k === "values") {
+    const V = [["w", 4, "Whole", "4 beats"], ["h", 2, "Half", "2 beats"], ["q", 1, "Quarter", "1 beat"], ["e", .5, "Eighths", "½ beat each"]];
+    V.forEach(([id, d, name, beats], i) => {
+      const x = 46 + i * 82, on = id === arg, c = on ? Y : DIM, y = 78;
+      if (on) o += `<rect x="${x - 38}" y="14" width="76" height="132" rx="10" fill="none" stroke="${Y}" stroke-width="1.5"/>`;
+      if (id === "e") { note(x - 12, y, .5, c); note(x + 12, y, .5, c); ln(x - 12 + g * .6, y - g * 3.3, x + 12 + g * .6, y - g * 3.3, c, 4); }
+      else note(x, y, d, c);
+      t(x, 116, name, { a: "middle", w: 700, c: on ? Y : INK }); t(x, 133, beats, { a: "middle", s: 11, c: on ? INK : LN });
+    });
+    H = 156;
+  } else if (k === "chord") {
+    const top = 40; staff(top); bass(top, DIM);
+    const yb = d => top + 4 * g - (d - 18) * g / 2;
+    [21, 23, 25].forEach(d => note(120, yb(d), 1, Y, d === 21));
+    ln(120 + g * .6, yb(21), 120 + g * .6, yb(25) - g * 3.3, Y, 1.6);
+    [21, 23, 25].forEach((d, i) => note(220 + i * 36, yb(d), 1, INK));
+    t(120, 132, "Chord", { a: "middle", c: Y, w: 700 }); t(120, 146, "stacked: play together", { a: "middle", c: LN, s: 12 });
+    t(256, 132, "Melody", { a: "middle", w: 700 }); t(256, 146, "side by side: one at a time", { a: "middle", c: LN, s: 12 }); H = 158;
+  } else if (k === "sharp") {
+    const kx = 110, ky = 24, kw = 40, kh = 92;
+    ["C", "D", "E"].forEach((L, i) => { o += `<rect x="${kx + i * kw}" y="${ky}" width="${kw - 2}" height="${kh}" rx="4" fill="#f8fafc"/>`; t(kx + i * kw + kw / 2 - 1, ky + kh - 8, L, { a: "middle", c: "#0f172a", w: 700 }); });
+    o += `<rect x="${kx + kw - 13}" y="${ky}" width="24" height="56" rx="3" fill="${Y}"/><rect x="${kx + 2 * kw - 13}" y="${ky}" width="24" height="56" rx="3" fill="#0f172a"/>`;
+    gl(30, 74, "♯", 44, Y); t(40, 98, "Sharp", { a: "middle", c: Y, w: 700 }); t(40, 112, "one key up", { a: "middle", c: LN, s: 12 });
+    gl(286, 74, "♭", 44, Y); t(296, 98, "Flat", { a: "middle", c: Y, w: 700 }); t(296, 112, "one key down", { a: "middle", c: LN, s: 12 });
+    t(170, 140, "C♯ or D♭: one black key, two names", { a: "middle", w: 700 }); H = 152;
+  }
+  svg.setAttribute("viewBox", `0 0 340 ${H}`);
+  svg.setAttribute("aria-label", { treble: "Treble staff and treble clef", bass: "Bass clef", grand: "Grand staff with a brace", middlec: "Middle C on the staff", beat: "Time signature and bar lines", values: "Note lengths", chord: "A chord", sharp: "Sharp and flat signs" }[k] || "Music picture");
+  svg.innerHTML = o;
 }
 const ro = new ResizeObserver(() => drawStaff());
 ro.observe($("staff"));
@@ -2201,7 +2350,7 @@ function finishTimed() {
   const n = st.items.length;
   const acc = Math.max(0, Math.min(100, Math.round((st.perfect + 0.7 * st.good) / (n + 0.5 * st.wrong) * 100)));
   const stars = acc >= 85 ? 3 : acc >= 60 ? 2 : 1;
-  scores.push(stars);
+  scores[si] = stars;
   if (s.backing && saved.id) {
     const k = s.title.replace(/^Play: /, ""), h = saved.songs[k] || (saved.songs[k] = []);
     h.push({ at: Date.now(), acc, stars, timed: saved.opts.bpm }); if (h.length > 30) h.shift(); store();
@@ -2219,7 +2368,7 @@ const MIC_PREF = "pianovibe_mic";
 const setSession = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} };
 async function startMic() {
   if (!micAllowed() || mic.on || mic.starting) return;
-  mic.starting = true; mic.error = ""; hush(); stopBacking(0.1); applySound(); setMicUI();
+  mic.starting = true; mic.error = ""; hush(); stopBacking(0.1); applySound(); setMicUI(); updateCheck();
   const slow = setTimeout(() => { if (mic.starting) { mic.error = "Timeout"; setMicUI(); } }, 8000);
   try {
     // iPhone and iPad: a "playback" audio session blocks the microphone, so allow recording first
@@ -2485,7 +2634,7 @@ function finishSpeed() {
   clearInterval(st.timer); st.running = false; st.done = true;
   const g = saved.games || (saved.games = {}), best = g[s.gameId] || 0;
   if (saved.id && st.score > best) { g[s.gameId] = st.score; store(); }
-  const stars = st.score >= 20 ? 3 : st.score >= 12 ? 2 : 1; scores.push(stars);
+  const stars = st.score >= 20 ? 3 : st.score >= 12 ? 2 : 1; scores[si] = stars;
   setFeedback(`Time's up! You named ${st.score} notes. ${st.score > best && best ? "That's a new best!" : `Best: ${Math.max(best, st.score)}.`}`, "good");
   speak("Time's up!");
   checkBadges({ speed: st.score });
@@ -2514,7 +2663,7 @@ function finishEar() {
   clearTimeout(st.earT); st.running = false; st.done = true;
   const g = saved.games || (saved.games = {}), best = g[s.gameId] || 0;
   if (saved.id && st.right > best) { g[s.gameId] = st.right; store(); }
-  const stars = st.right >= n * 0.8 ? 3 : st.right >= n * 0.5 ? 2 : 1; scores.push(stars);
+  const stars = st.right >= n * 0.8 ? 3 : st.right >= n * 0.5 ? 2 : 1; scores[si] = stars;
   const msg = stars === 3 ? "Excellent!" : stars === 2 ? "Nicely done!" : "You made it to the end!";
   setFeedback(`${msg} ${st.right} of ${n} right on the first try.`, "good"); speak(msg);
   checkBadges({ ear: st.right });
@@ -2569,7 +2718,7 @@ function checkBadges(ev = {}) {
   const first = BADGES.find(x => x[0] === got[0]);
   toast(`${first[1]} New sticker: ${first[2]}${got.length > 1 ? ` and ${got.length - 1} more` : ""}`);
   celebrate();
-  setTimeout(() => speak("You earned a new sticker!"), 1400);
+  setTimeout(() => speakNext("You earned a new sticker!"), 300);
 }
 function renderStickers() {
   const b = saved.badges || {}, n = Object.keys(b).length;
@@ -2584,7 +2733,7 @@ function toast(msg) {
 $("toast").addEventListener("click", () => { $("toast").hidden = true; if (view !== "lesson") show("stickers"); });
 function celebrate() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  [72, 76, 79, 84].forEach((m, i) => setTimeout(() => tone(m, 0.35, 0.45), i * 110));
+  setTimeout(() => whenQuiet(() => [72, 76, 79, 84].forEach((m, i) => setTimeout(() => tone(m, 0.35, 0.45), i * 110)), 150), 50);
   const cv = $("confetti"), cx = cv.getContext("2d"), W = cv.width = innerWidth, H = cv.height = innerHeight;
   const cols = ["#fde047", "#3b82f6", "#10b981", "#ec4899", "#f97316", "#a78bfa"];
   const bits = Array.from({ length: 130 }, () => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
@@ -2599,7 +2748,7 @@ function celebrate() {
 }
 
 // ---------- App updates: offer a one-tap update when a new version is on the website ----------
-const APP_VERSION = "9";
+const APP_VERSION = "10";
 let updating = false;
 function offerUpdate(w) {
   if (!w) return;
