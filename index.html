@@ -1768,18 +1768,25 @@ function finishTimed() {
 
 // ---------- Microphone listening: hears one note at a time from a real piano ----------
 const MIC_PREF = "pianovibe_mic";
+const setSession = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} };
 async function startMic() {
-  if (!micAllowed() || mic.on) return;
+  if (!micAllowed() || mic.on || mic.starting) return;
+  mic.starting = true; mic.error = ""; setMicUI();
+  const slow = setTimeout(() => { if (mic.starting) { mic.error = "Timeout"; setMicUI(); } }, 8000);
   try {
+    // iPhone and iPad: a "playback" audio session blocks the microphone, so allow recording first
+    setSession("play-and-record");
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
     audio();
+    if (ac.state !== "running") { try { await ac.resume(); } catch (e) {} }
     const an = ac.createAnalyser(); an.fftSize = 2048;
     ac.createMediaStreamSource(stream).connect(an);
     Object.assign(mic, { on: true, stream, an, buf: new Float32Array(an.fftSize), cur: null, cand: null, stable: 0, calib: [], floor: 0.004, error: "" });
     mic.timer = setInterval(micTick, 25);
     try { localStorage.setItem(MIC_PREF, "1"); } catch (e) {}
     if (view === "check" || !localStorage.getItem(MIC_OK)) startMicTest();
-  } catch (e) { mic.error = (e && e.name) || "Error"; }
+  } catch (e) { mic.error = (e && e.name) || "Error"; setSession("playback"); }
+  clearTimeout(slow); mic.starting = false;
   setMicUI(); updateCheck(); applySound();
 }
 function stopMic() {
@@ -1788,6 +1795,7 @@ function stopMic() {
   if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
   if (mic.cur != null) noteOff(mic.cur);
   Object.assign(mic, { on: false, stream: null, cur: null });
+  setSession("playback");
   try { localStorage.removeItem(MIC_PREF); } catch (e) {}
   setMicUI(); updateCheck(); applySound();
 }
@@ -1852,14 +1860,19 @@ function setMicUI() {
   $("mic-meter").hidden = !mic.on;
   $("mic-sens-wrap").hidden = !mic.on;
   $("mic-btn").hidden = !can;
-  $("mic-btn").textContent = mic.on ? "Stop listening" : "Listen with the microphone";
+  $("mic-btn").textContent = mic.starting ? "Starting the microphone…" : mic.on ? "Stop listening" : "Listen with the microphone";
+  $("mic-btn").disabled = !!mic.starting;
+  $("mic-text").className = mic.error ? "feedback bad" : "muted";
   $("mic-retest").hidden = !mic.on || !!micTest;
   $("mic-skip").hidden = !micTest;
   $("mic-test").hidden = !micTest;
   $("mic-btn").className = "btn" + (mic.on ? "" : midiState === "connected" ? "" : " primary");
-  $("mic-text").textContent = framed ? "Microphone listening works in the app on your own website, like GitHub Pages. claude.ai pages can't use the microphone."
+  $("mic-text").textContent = mic.starting && !mic.error ? "If your iPhone or iPad asks to use the microphone, tap Allow."
+    : mic.error === "Timeout" ? "The microphone didn't respond. Close PianoVibe completely (swipe it away), reopen it and try again. If it still doesn't start, open Settings > Privacy & Security > Microphone, and check Settings > Safari > Microphone is set to Ask or Allow."
+    : mic.error === "NotFoundError" ? "No microphone was found on this device."
+    : framed ? "Microphone listening works in the app on your own website, like GitHub Pages. claude.ai pages can't use the microphone."
     : !can ? "This browser can't use the microphone."
-    : mic.error === "NotAllowedError" ? "Microphone access was blocked. On iPad, go to Settings > Safari > Microphone and choose Allow, or tap the aA button in the address bar. On Android, tap the lock icon by the address. Then try again."
+    : mic.error === "NotAllowedError" ? "Microphone access was blocked. On iPhone or iPad, open Settings > Safari > Microphone and choose Allow, then close PianoVibe completely and reopen it. On Android, tap the lock icon by the address, then Permissions. Then try again."
     : mic.error ? "The microphone didn't start. Check no other app is using it, then try again."
     : mic.on ? "Listening. Play one key at a time. If notes are missed, raise the sensitivity; if the app hears notes you didn't play, lower it."
     : "Put this device near your piano. The app listens for one key at a time, so it works best for single notes. In two-hand songs it listens for the top note.";
