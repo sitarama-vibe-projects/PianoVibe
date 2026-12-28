@@ -241,6 +241,7 @@ details.unit .lesson { background: var(--bg); }
 .lvls { display: flex; width: 100%; margin-top: 14px; }
 .lvls button { flex: 1; }
 @media (max-width: 480px) { .brand span { display: none; } .sound { gap: 5px; } .icon-btn { width: 40px; height: 40px; } }
+.voice-sel { width: auto; max-width: 52vw; padding: 8px; font-size: 15px; }
 .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
 .modal .card { width: min(380px, 100%); }
 
@@ -439,6 +440,9 @@ details.unit .lesson { background: var(--bg); }
       <h3>Sound</h3>
       <label class="row"><span>Background music<small>Soft music on the menus</small></span><input type="checkbox" class="switch" id="opt-music"></label>
       <label class="row"><span>Spoken instructions<small>A voice reads each step aloud</small></span><input type="checkbox" class="switch" id="opt-voice" checked></label>
+      <div class="row"><span>Speaking speed</span><select id="opt-voicerate" class="input voice-sel"><option value="0.75">Slow</option><option value="0.85">Relaxed</option><option value="1">Normal</option></select></div>
+      <div class="row"><span>Hear the voice</span><button class="btn" id="voice-test">Test voice</button></div>
+
       <label class="row"><span>Show note names<small>Letters under the notes on the staff</small></span><input type="checkbox" class="switch" id="opt-names" checked></label>
       <label class="row"><span>App sound for piano keys<small>Turn on if your piano is silent or uses headphones</small></span><input type="checkbox" class="switch" id="opt-midisound"></label>
     </div>
@@ -734,7 +738,7 @@ const LESSONS = COURSE.flatMap(u => u.lessons);
 const KEY = "pianovibe_course_v2";
 // Every learner's progress is kept on this device: IndexedDB, with a copy in localStorage.
 const DATA_KEY = "pianovibe_data_v1";
-const DEFAULT_OPTS = { voice: true, names: true, midisound: false, music: true, muted: false, timed: false, bpm: 80 };
+const DEFAULT_OPTS = { voice: true, names: true, midisound: false, music: true, muted: false, timed: false, bpm: 80, voiceName: "", voiceRate: 0.85 };
 const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#ef4444"];
 let data = { profiles: [], active: null };
 let saved = { done: {}, opts: { ...DEFAULT_OPTS }, days: {}, songs: {}, resume: null }; // the learner playing now
@@ -1029,17 +1033,40 @@ $("btn-mute2").addEventListener("click", toggleMute);
 $("btn-music").addEventListener("click", () => { audio(); saved.opts.music = !saved.opts.music; store(); applySound(); });
 
 // ---------- Voice ----------
-function speak(text) {
-  if (!saved.opts.voice || saved.opts.muted || !("speechSynthesis" in window)) return;
+// A calm female voice: prefer high-quality (Premium, Enhanced, Natural) English voices with female names
+const MALE_V = /\b(male|daniel|alex|fred|aaron|arthur|gordon|rishi|tom|oliver|reed|ralph|albert|bruce|junior|eddy|grandpa|rocko|thomas|lee|nathan|evan|guy|ryan|eric|christopher|andrew|brian|davis|tony|jason|james|william|liam)\b/i;
+const FEMALE_V = /(samantha|ava|allison|susan|karen|moira|serena|zoe|victoria|kate|tessa|fiona|veena|nicky|female|aria|jenny|michelle|emma|sonia|libby|natasha|clara|sara|catherine|nora|isha|joanna|salli|kimberly|ivy|amy)/i;
+function voiceScore(v) {
+  if (!/^en/i.test(v.lang)) return -100;
+  let sc = 0;
+  if (MALE_V.test(v.name)) sc -= 50;
+  if (FEMALE_V.test(v.name)) sc += 20;
+  if (/premium/i.test(v.name)) sc += 30; else if (/enhanced|natural|neural/i.test(v.name)) sc += 25;
+  if (/google (us|uk) english( female)?$/i.test(v.name) && !MALE_V.test(v.name)) sc += 12;
+  if (/en[-_](US|GB|AU|IE|CA|NZ)/i.test(v.lang)) sc += 3;
+  if (v.localService) sc += 2;
+  return sc;
+}
+const englishVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a)); } catch (e) { return []; } };
+// Always chosen automatically from the voices already on the device
+const pickVoice = () => englishVoices()[0] || null;
+function speak(text, force) {
+  if (!force && (!saved.opts.voice || saved.opts.muted)) return;
+  if (!("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const v = speechSynthesis.getVoices().find(v => /^en(-|_)/i.test(v.lang) && /natural|samantha|google/i.test(v.name)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang));
-    if (v) u.voice = v;
-    u.rate = 0.98;
-    speechSynthesis.speak(u);
+    const v = pickVoice();
+    // one sentence at a time gives natural pauses and keeps long instructions from being cut off
+    (String(text).match(/[^.!?]+[.!?]*/g) || [text]).map(t => t.trim()).filter(Boolean).forEach(part => {
+      const u = new SpeechSynthesisUtterance(part);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = saved.opts.voiceRate || 0.85; u.pitch = 1.05; u.volume = 0.95;
+      speechSynthesis.speak(u);
+    });
   } catch (e) {}
 }
+function renderVoiceOptions() { $("opt-voicerate").value = String(saved.opts.voiceRate || 0.85); }
+try { speechSynthesis.addEventListener("voiceschanged", () => { if (view === "settings") renderVoiceOptions(); }); } catch (e) {}
 const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 // ---------- Keyboard ----------
@@ -1067,7 +1094,7 @@ function buildKeyboard() {
     k.addEventListener("pointerenter", e => { if (e.buttons) on(e); });
     box.appendChild(k);
   });
-  if (lesson) markKeys();
+  if (lesson && st && st.items) markKeys();
 }
 wide.addEventListener("change", buildKeyboard);
 function flash(m, cls) { const k = keyEl(m); if (!k) return; k.classList.add(cls); setTimeout(() => k.classList.remove(cls), 350); }
@@ -1256,7 +1283,10 @@ $("chip").addEventListener("click", () => {
   if (setupMethod() === "mic" && !mic.on && micAllowed()) return startMic();
   openSetup("method", true);
 });
+$("opt-voicerate").addEventListener("change", e => { saved.opts.voiceRate = +e.target.value; store(); });
+$("voice-test").addEventListener("click", () => speak("Hello! Let's play the piano together. Put your thumb on Middle C.", true));
 function renderSettings() {
+  renderVoiceOptions();
   const m = setupMethod();
   $("set-piano").textContent = midiState === "connected" ? lastCheckText + "."
     : mic.on ? "Listening to your piano through the microphone."
@@ -1377,6 +1407,7 @@ function startLesson(i, step = 0, custom = null) {
   audio();
   hideAll();
   lesson = custom || LESSONS[i]; if (!custom) li = i; si = step; scores = []; view = "lesson"; lastActive = Date.now();
+  st = {};
   keysFor("lesson");
   kbRange = lessonRange(lesson); buildKeyboard();
   $("v-lesson").hidden = false;
@@ -1413,7 +1444,7 @@ const showHints = s => s.type !== "name" && (s.type !== "drill" || s.hints || st
 
 function clearKeys() { document.querySelectorAll(".key").forEach(k => { k.classList.remove("target", "hint"); k.querySelector(".f").className = "f"; }); }
 function markKeys() {
-  clearKeys(); if (!lesson) return;
+  clearKeys(); if (!lesson || !st || !st.items) return;
   const s = lesson.steps[si];
   (s.keys || []).forEach(m => keyEl(m)?.classList.add("hint"));
   if (st.done || demoing || !showHints(s)) return;
@@ -2141,7 +2172,7 @@ $("mic-skip").addEventListener("click", () => { endMicTest(false); if (view === 
 document.addEventListener("pointerdown", function again() { document.removeEventListener("pointerdown", again); try { if (localStorage.getItem(MIC_PREF) && micAllowed()) startMic(); } catch (e) {} }, { once: true });
 
 // Test hook (only with ?pvtest in the address)
-if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; } };
+if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; }, start: (i, k) => startLesson(i, k) };
 // ---------- Start ----------
 buildKeyboard();
 setMicUI();
