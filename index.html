@@ -154,7 +154,6 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .icon-btn .x, .icon-btn.off .w { display: none; }
 .icon-btn.off .x { display: inline; }
 .icon-btn.off { color: var(--muted); background: var(--stage); }
-#btn-mute2 { display: none; }
 .credit { color: var(--muted); font-size: 0.8rem; margin-top: 10px; }
 .lvl { display: inline-block; font-size: 0.75rem; font-weight: 800; padding: 3px 10px; border-radius: 10px; margin-right: 8px; vertical-align: middle; }
 .lvl.Easy { background: rgba(16,185,129,0.2); color: #6ee7b7; } .lvl.Medium { background: rgba(250,204,21,0.18); color: var(--gold); } .lvl.Hard { background: rgba(239,68,68,0.2); color: #fca5a5; }
@@ -195,11 +194,58 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; }
 .swatch.on { border-color: var(--ink); }
 #modal-area { width: 100%; min-height: 120px; font: 13px/1.4 ui-monospace, monospace; padding: 10px; border-radius: 8px; border: 2px solid var(--line); background: var(--stage); color: var(--ink); }
+.brand { background: none; border: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; padding: 6px 0; }
+header .sound { margin-left: auto; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 21px; background: var(--line); padding: 0 12px; height: 42px; font-weight: 700; font-size: 0.85rem; max-width: 42vw; white-space: nowrap; overflow: hidden; }
+.chip .dot { margin: 0; flex: none; }
+.chip span { overflow: hidden; text-overflow: ellipsis; }
+body.playing header { display: none; }
+body.nokeys .keyboard { display: none; }
+body.playing .keyboard { height: clamp(170px, 34vh, 280px); }
+#step-tip { display: none; }
+.more { background: none; border: 0; color: #93c5fd; font-weight: 700; padding: 0; align-self: flex-start; min-height: 32px; }
+.wiz { display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; }
+.wiz h2 { font-size: 1.6rem; }
+.hello { display: flex; justify-content: center; margin-top: 10px; }
+.hello .plug { width: 120px; height: 120px; }
+.big { font-size: 2rem !important; text-align: center; }
+.wiz .lead { text-align: left; }
+#wiz-welcome .lead { text-align: center; margin: 0 auto; }
+.wide { width: 100%; font-size: 1.1rem; min-height: 54px; }
+.choices { display: grid; gap: 12px; }
+.choice { display: flex; align-items: center; gap: 14px; text-align: left; background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 16px; min-height: 84px; }
+.choice:hover:not(:disabled) { border-color: var(--accent); }
+.choice:disabled { opacity: 0.45; cursor: default; }
+.choice b { display: block; font-size: 1.1rem; }
+.choice small { display: block; color: var(--muted); font-size: 0.88rem; line-height: 1.35; margin-top: 2px; }
+.c-ico { font-size: 1.9rem; width: 48px; text-align: center; flex: none; }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 18px; min-height: 120px; }
+.tile:hover { border-color: var(--accent); }
+.tile b { font-size: 1.2rem; }
+.tile small { color: var(--muted); font-size: 0.9rem; }
+.t-ico { font-size: 1.8rem; }
+.tile.go { flex-direction: row; align-items: center; gap: 16px; width: 100%; margin: 18px 0 12px; background: var(--accent); border-color: var(--accent); min-height: 110px; }
+.tile.go .t-ico { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.2); display: grid; place-items: center; font-size: 1.5rem; flex: none; }
+.tile.go b { display: block; font-size: 1.35rem; }
+.tile.go small { display: block; color: #dbeafe; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.topbar h2 { font-size: 1.3rem; margin: 0; }
+details.unit { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 4px 14px; margin-top: 12px; }
+details.unit[open] { padding-bottom: 14px; }
+details.unit summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; list-style: none; min-height: 52px; font-size: 1.02rem; }
+details.unit summary::-webkit-details-marker { display: none; }
+details.unit summary::after { content: "▾"; color: var(--muted); margin-left: 6px; }
+details.unit[open] summary::after { content: "▴"; }
+details.unit summary span { margin-left: auto; }
+details.unit .lesson { background: var(--bg); }
+.lvls { display: flex; width: 100%; margin-top: 14px; }
+.lvls button { flex: 1; }
+@media (max-width: 480px) { .brand span { display: none; } .sound { gap: 5px; } .icon-btn { width: 40px; height: 40px; } }
 .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
 .modal .card { width: min(380px, 100%); }
 
 @media (max-width: 640px) {
-  header { padding: 6px 12px; gap: 8px; flex-wrap: wrap; }
+  header { padding: 6px 12px; gap: 8px; flex-wrap: nowrap; }
   header .sound { margin-left: auto; }
   nav { order: 3; width: 100%; margin-left: 0; }
   nav .tab { flex: 1; }
@@ -220,71 +266,73 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 <body>
 
 <header>
-  <h1>🎹 PianoVibe <span>Course</span></h1>
-  <nav aria-label="Sections">
-    <button class="tab" id="tab-learn" data-v="learn">Lessons</button>
-    <button class="tab" id="tab-free" data-v="free">Freeplay</button>
-    <button class="tab on" id="tab-check" data-v="check"><i class="dot" id="conn-dot"></i>Piano</button>
-  </nav>
+  <button class="brand" id="brand" aria-label="PianoVibe home">🎹<span> PianoVibe</span></button>
   <div class="sound">
+    <button class="chip" id="chip" aria-label="Piano connection"><i class="dot" id="conn-dot"></i><span id="chip-text">Piano</span></button>
     <button class="icon-btn" id="btn-music" aria-label="Background music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>
     <button class="icon-btn" id="btn-mute" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+    <button class="icon-btn" id="btn-gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 </header>
 
 <main id="main">
-  <section class="view" id="v-check">
-    <div class="check-hero">
-      <svg class="plug" viewBox="0 0 84 84" aria-hidden="true"><rect x="4" y="44" width="76" height="30" rx="5" fill="#1e293b" stroke="#334155" stroke-width="2"/><rect x="10" y="50" width="8" height="20" fill="#fff"/><rect x="20" y="50" width="8" height="20" fill="#fff"/><rect x="30" y="50" width="8" height="20" fill="#fff"/><rect x="40" y="50" width="8" height="20" fill="#fff"/><rect x="50" y="50" width="8" height="20" fill="#fff"/><rect x="60" y="50" width="8" height="20" fill="#fff"/><rect x="70" y="50" width="6" height="20" fill="#fff"/><path d="M42 44 C42 30 62 30 62 16" stroke="#3b82f6" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="54" y="4" width="16" height="14" rx="3" fill="#3b82f6"/></svg>
-      <div><h2>Connect your piano</h2><p class="lead" id="check-lead">Lessons work best when the app can hear your real piano. Connect it with your MIDI cable, then press a key.</p></div>
+  <section class="view" id="v-setup" hidden>
+    <div class="wiz" id="wiz-welcome">
+      <div class="hello"><svg class="plug" viewBox="0 0 84 84" aria-hidden="true"><rect x="4" y="44" width="76" height="30" rx="5" fill="#1e293b" stroke="#334155" stroke-width="2"/><rect x="10" y="50" width="8" height="20" fill="#fff"/><rect x="20" y="50" width="8" height="20" fill="#fff"/><rect x="30" y="50" width="8" height="20" fill="#fde047"/><rect x="40" y="50" width="8" height="20" fill="#fff"/><rect x="50" y="50" width="8" height="20" fill="#fff"/><rect x="60" y="50" width="8" height="20" fill="#fff"/><rect x="70" y="50" width="6" height="20" fill="#fff"/><path d="M42 44 C42 30 62 30 62 16" stroke="#3b82f6" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="54" y="4" width="16" height="14" rx="3" fill="#3b82f6"/></svg></div>
+      <h2 class="big">Welcome to PianoVibe</h2>
+      <p class="lead">Learn piano one note at a time. Setting up takes about a minute.</p>
+      <button class="btn primary wide" id="wiz-start">Let's start</button>
     </div>
-    <div class="check-status" id="check-status"><i class="dot" id="conn-dot-3"></i><span id="check-text">Looking for your piano…</span></div>
-    <div class="panel" id="mic-panel">
-      <h3>No cable? Use the microphone</h3>
-      <p class="muted" id="mic-text">Put this device near your piano. The app listens for one key at a time.</p>
-      <div class="meter" id="mic-meter" hidden><i id="mic-level"></i></div>
-      <div id="mic-test" hidden>
-        <p class="say" id="mic-test-step" style="margin-top:12px"></p>
-        <div class="now" id="mic-test-note">–</div>
-        <p class="feedback" id="mic-test-msg" aria-live="polite"></p>
-        <ol class="test-steps" id="mic-test-list"></ol>
+    <div class="wiz" id="wiz-method" hidden>
+      <p class="muted">Step 1 of 2</p>
+      <h2>How will you play?</h2>
+      <div class="choices">
+        <button class="choice" data-method="midi"><span class="c-ico">🔌</span><span><b>Piano with a cable</b><small id="ch-midi-sub">A USB or MIDI cable connects your piano. For Android phones and computers.</small></span></button>
+        <button class="choice" data-method="mic"><span class="c-ico">🎤</span><span><b>Piano, no cable</b><small id="ch-mic-sub">This device listens to your piano through its microphone. Great for iPad and iPhone.</small></span></button>
+        <button class="choice" data-method="touch"><span class="c-ico">👆</span><span><b>On-screen keys</b><small>No piano nearby? Tap the keys on the screen.</small></span></button>
       </div>
-      <div class="actions" style="margin-top:10px">
-        <button class="btn" id="mic-btn">Listen with the microphone</button>
-        <button class="btn" id="mic-retest" hidden>Test again</button>
-        <button class="btn" id="mic-skip" hidden>Skip test</button>
-        <label class="mic-sens" id="mic-sens-wrap" hidden>Sensitivity
-          <select id="mic-sens" class="input"><option value="1.7">Low (noisy room)</option><option value="1" selected>Normal</option><option value="0.6">High (quiet piano)</option></select>
-        </label>
+      <button class="btn" id="wiz-method-back" hidden>‹ Back</button>
+    </div>
+    <div class="wiz" id="wiz-midi" hidden>
+      <p class="muted">Step 2 of 2</p>
+      <h2>Connect your piano</h2>
+      <div class="check-status" id="check-status"><i class="dot" id="conn-dot-3"></i><span id="check-text">Looking for your piano…</span></div>
+      <p class="lead" id="check-lead"></p>
+      <div class="panel" id="check-test" hidden><div class="now" id="check-note">–<small>Press any key on your piano</small></div></div>
+      <div class="panel" id="check-steps">
+        <ol class="steps">
+          <li><span>Turn your piano on.</span></li>
+          <li><span>Plug the cable into this device.<small>Phones may need a USB-C adapter.</small></span></li>
+          <li><span>Connect the other end to the piano.<small>The plug marked IN goes into the piano's MIDI OUT. A piano with a USB port can use a USB cable.</small></span></li>
+          <li><span>If asked to use MIDI devices, choose Allow.</span></li>
+        </ol>
       </div>
+      <div class="actions"><button class="btn" id="check-back">‹ Back</button><button class="btn primary grow" id="check-go" disabled>Continue</button></div>
     </div>
-    <div class="panel" id="check-test" hidden><div class="now" id="check-note">–<small>Press any key on your piano</small></div></div>
-    <div class="actions" style="margin-top:16px">
-      <button class="btn" id="check-touch">Continue without a piano</button>
-      <button class="btn primary grow" id="check-go" disabled>Go to my lessons</button>
-    </div>
-    <div class="panel" id="check-steps">
-      <h3>How to connect</h3>
-      <ol class="steps">
-        <li><span>Turn your piano on.</span></li>
-        <li><span>Plug the cable's USB end into this device.<small>Phones and newer MacBooks may need a USB-C adapter.</small></span></li>
-        <li><span>Connect the other end to the piano.<small>The plug marked IN goes into the piano's MIDI OUT socket. A piano with a USB port can use a plain USB cable instead.</small></span></li>
-        <li><span>If the browser asks to use MIDI devices, choose Allow.</span></li>
-        <li><span>Press any key on your piano to test it.</span></li>
-      </ol>
-      <p class="muted" style="margin-top:12px">On a Mac, use Chrome or Edge: Safari can't read MIDI. iPhone and iPad browsers can't either, so lessons there use the on-screen keys.</p>
-    </div>
-    <div class="panel">
-      <h3>Settings</h3>
-      <label class="row"><span>Spoken instructions<small>A voice reads each step aloud</small></span><input type="checkbox" class="switch" id="opt-voice" checked></label>
-      <label class="row"><span>Show note names<small>Letters under the notes on the staff</small></span><input type="checkbox" class="switch" id="opt-names" checked></label>
-      <label class="row"><span>Background music<small>Soft, quiet music behind the lessons</small></span><input type="checkbox" class="switch" id="opt-music"></label>
-      <label class="row"><span>App sound for piano keys<small>Turn on if your piano is silent or uses headphones</small></span><input type="checkbox" class="switch" id="opt-midisound"></label>
-      <div class="row"><span>Learners<small>Add, rename or remove learners</small></span><button class="btn" id="manage">Manage</button></div>
-      <div class="row"><span>Back up progress<small>Saves every learner's progress to a file</small></span><button class="btn" id="export">Export</button></div>
-      <div class="row"><span>Restore progress<small>Load a backup file or text</small></span><button class="btn" id="import-btn">Import</button><input type="file" id="import-file" accept=".json,application/json,text/plain" hidden></div>
-      <div class="row"><span>Reset progress<small id="reset-sub">For the learner playing now</small></span><button class="btn" id="reset">Reset</button></div>
-      <p class="credit">Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0.</p>
+    <div class="wiz" id="wiz-mic" hidden>
+      <p class="muted">Step 2 of 2</p>
+      <h2>Microphone check</h2>
+      <div id="mic-panel">
+        <p class="lead" id="mic-text"></p>
+        <div class="actions" style="margin-top:10px">
+          <button class="btn primary" id="mic-btn">Start listening</button>
+          <button class="btn" id="mic-retest" hidden>Test again</button>
+          <button class="btn" id="mic-skip" hidden>Skip test</button>
+          <label class="mic-sens" id="mic-sens-wrap" hidden>Sensitivity
+            <select id="mic-sens" class="input"><option value="1.7">Low (noisy room)</option><option value="1" selected>Normal</option><option value="0.6">High (quiet piano)</option></select>
+          </label>
+        </div>
+        <div class="meter" id="mic-meter" hidden><i id="mic-level"></i></div>
+        <div id="mic-test" hidden>
+          <p class="muted" id="mic-test-intro" style="margin-top:12px">About 20 seconds. It checks that the app hears your piano correctly.</p>
+          <p class="say" id="mic-test-step" style="margin-top:8px;font-weight:700"></p>
+          <p class="muted" id="mic-test-hint"></p>
+          <div class="now" id="mic-test-note">–</div>
+          <p class="feedback" id="mic-test-msg" aria-live="polite"></p>
+          <ol class="test-steps" id="mic-test-list"></ol>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:16px"><button class="btn" id="mic-back">‹ Back</button><button class="btn primary grow" id="mic-go" disabled>Continue</button></div>
     </div>
   </section>
 
@@ -307,23 +355,27 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
     </div>
   </section>
 
-  <section class="view" id="v-learn" hidden>
+  <section class="view" id="v-home" hidden>
     <div class="me">
       <span id="me-av"></span>
-      <div class="me-t"><h2 id="me-title">Your lessons</h2><p class="muted" id="me-sub"></p></div>
-      <button class="btn" id="me-switch">Switch learner</button>
+      <div class="me-t"><h2 id="me-title">Hi!</h2><p class="muted" id="me-sub"></p></div>
+      <button class="btn" id="me-switch">Switch</button>
     </div>
-    <div class="home-status" id="home-status"><i class="dot" id="conn-dot-4"></i><span id="home-status-text">Checking your piano…</span><button class="btn" id="home-status-btn">Connect piano</button></div>
-    <div class="hero">
-      <div><p id="next-label">Up next</p><strong id="next-title">Meet the piano</strong></div>
-      <button class="btn primary" id="continue">Open lesson</button>
+    <button class="tile go" id="tile-continue"><span class="t-ico">▶</span><span><b id="tile-continue-title">Start your first lesson</b><small id="tile-continue-sub"></small></span></button>
+    <div class="tiles">
+      <button class="tile" id="tile-lessons"><span class="t-ico">📚</span><b>Lessons</b><small id="tile-lessons-sub"></small></button>
+      <button class="tile" id="tile-songs"><span class="t-ico">🎵</span><b>Songs</b><small id="tile-songs-sub"></small></button>
     </div>
+  </section>
+
+  <section class="view" id="v-learn" hidden>
+    <div class="topbar"><button class="btn" data-go="home">‹ Home</button><h2>Lessons</h2><span></span></div>
     <div id="course"></div>
   </section>
 
   <section class="view" id="v-intro" hidden>
     <div class="topbar">
-      <button class="btn" id="intro-home">⌂ All lessons</button>
+      <button class="btn" id="intro-home">‹ Lessons</button>
       <span class="muted" id="intro-count"></span>
     </div>
     <div class="card" style="margin-top:14px">
@@ -345,7 +397,7 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 
   <section class="player" id="v-lesson" hidden>
     <div class="pbar">
-      <button class="btn" id="exit">⌂ All lessons</button>
+      <button class="btn" id="exit" aria-label="Close">✕</button>
       <div class="track" aria-hidden="true"><i id="progress"></i></div>
       <span id="step-count" class="stars"></span>
       <button class="icon-btn" id="btn-mute2" aria-label="Mute all sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
@@ -353,7 +405,9 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
     <div class="card" id="step-card">
       <h3 id="step-title"></h3>
       <p class="say" id="step-text"></p>
-      <p class="tip" id="step-tip"></p>
+      <button class="more" id="step-more" hidden>More</button>
+      <p class="tip" id="step-full" hidden></p>
+      <p class="tip" id="step-tip" hidden></p>
       <svg class="staff" id="staff" role="img" aria-label="Music staff"></svg>
       <p class="feedback" id="feedback" aria-live="polite"></p>
       <div class="modebar" id="modebar" hidden></div>
@@ -361,13 +415,41 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
     </div>
   </section>
 
+  <section class="view" id="v-songs" hidden>
+    <div class="topbar"><button class="btn" data-go="home">‹ Home</button><h2>Songs</h2><button class="btn" id="just-play">🎹 Just play</button></div>
+    <div class="seg lvls" id="level-chips" role="group" aria-label="Level"></div>
+    <p class="muted" id="level-note" style="margin:10px 0"></p>
+    <div class="lessons" id="songs"></div>
+  </section>
+
   <section class="view" id="v-free" hidden>
-    <h2>Freeplay</h2>
-    <p class="lead">Play anything. The note you play shows below, which helps you learn the names of the keys.</p>
+    <div class="topbar"><button class="btn" data-go="songs">‹ Songs</button><h2>Just play</h2><span></span></div>
+    <p class="lead">Play anything. The note you play shows below.</p>
     <div class="panel"><div class="now" id="now">–<small>Play a key</small></div></div>
-    <h2 style="margin-top:26px">Songs</h2>
-    <p class="lead">Each song plays for you first, then waits while you play it, with its own backing music. Songs are sorted by how hard their notes are.</p>
-    <div id="songs"></div>
+  </section>
+
+  <section class="view" id="v-settings" hidden>
+    <div class="topbar"><button class="btn" id="settings-back">‹ Back</button><h2>Settings</h2><span></span></div>
+    <div class="panel">
+      <h3>Piano</h3>
+      <p class="muted" id="set-piano"></p>
+      <div class="actions" style="margin-top:10px"><button class="btn primary" id="set-change">Change how I play</button><button class="btn" id="set-mictest" hidden>Test the microphone</button></div>
+    </div>
+    <div class="panel">
+      <h3>Sound</h3>
+      <label class="row"><span>Background music<small>Soft music on the menus</small></span><input type="checkbox" class="switch" id="opt-music"></label>
+      <label class="row"><span>Spoken instructions<small>A voice reads each step aloud</small></span><input type="checkbox" class="switch" id="opt-voice" checked></label>
+      <label class="row"><span>Show note names<small>Letters under the notes on the staff</small></span><input type="checkbox" class="switch" id="opt-names" checked></label>
+      <label class="row"><span>App sound for piano keys<small>Turn on if your piano is silent or uses headphones</small></span><input type="checkbox" class="switch" id="opt-midisound"></label>
+    </div>
+    <div class="panel">
+      <h3>Learners and progress</h3>
+      <div class="row"><span>Learners<small>Add, rename or remove learners</small></span><button class="btn" id="manage">Manage</button></div>
+      <div class="row"><span>Back up progress<small>Saves every learner's progress to a file</small></span><button class="btn" id="export">Export</button></div>
+      <div class="row"><span>Restore progress<small>Load a backup file or text</small></span><button class="btn" id="import-btn">Import</button><input type="file" id="import-file" accept=".json,application/json,text/plain" hidden></div>
+      <div class="row"><span>Reset progress<small id="reset-sub">For the learner playing now</small></span><button class="btn" id="reset">Reset</button></div>
+      <p class="credit">Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0.</p>
+    </div>
   </section>
 </main>
 
@@ -861,7 +943,7 @@ function musicTick() {
     nextBar += 4 * SPB; barIdx++;
   }
 }
-const musicOn = () => saved.opts.music && !saved.opts.muted && !mic.on;
+const musicOn = () => saved.opts.music && !saved.opts.muted && !mic.on && !mic.starting;
 let songMode = false;
 function musicLevel() { return songMode ? 0.5 : view === "lesson" ? 0.3 : 0.55; }
 
@@ -935,7 +1017,7 @@ function applySound() {
   if (!ac) return;
   const t = ac.currentTime;
   master.gain.setTargetAtTime(saved.opts.muted ? 0 : 1, t, 0.08);
-  musicBus.gain.setTargetAtTime(musicOn() ? musicLevel() : 0, t, 0.6);
+  musicBus.gain.setTargetAtTime(musicOn() ? musicLevel() : 0, t, mic.on || mic.starting ? 0.04 : 0.6);
   const generic = musicOn() && !songMode && view !== "lesson" && view !== "free";
   if (generic && !musicTimer) { musicTimer = setInterval(musicTick, 400); musicTick(); }
   if (!generic && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
@@ -1006,7 +1088,7 @@ function noteOn(m, src, vel = 0.7) {
     if (src === "midi") $("check-note").innerHTML = `${nameOf(m)}<small>Your piano is working</small>`;
     updateCheck();
     // First key on the start page: move on to the lessons by itself
-    if (first && startFlow && view === "check" && !mic.on) setTimeout(() => { if (view === "check" && startFlow) goWho(); }, 1400);
+    if (first && view === "setup" && setupStep === "midi") setTimeout(() => { if (view === "setup" && setupStep === "midi") finishSetup(); }, 1400);
   }
   $("now").innerHTML = `${nameOf(m)}<small>${letterOf(m).includes("#") ? "a black key" : "a white key"}</small>`;
   if (lesson && !demoing) onPlayed(m);
@@ -1036,9 +1118,9 @@ let midiState = "checking"; // checking | unsupported | blocked | none | connect
 let heardPiano = false, startFlow = true, connHelp = "", lastCheckText = "Looking for your piano…", view = "check";
 function setConn(state, text, help, kind) {
   if (kind) midiState = kind;
-  for (const id of ["conn-dot", "conn-dot-3", "conn-dot-4"]) $(id).className = "dot " + state;
+  $("conn-dot-3").className = "dot " + state;
   connHelp = help || "";
-  updateCheck(text);
+  setTimeout(() => updateCheck(text), 0);
 }
 function onMidi(e) {
   const [st, m, v = 0] = e.data, cmd = st & 0xf0;
@@ -1072,98 +1154,167 @@ function listInputs(access) {
 })();
 
 // ---------- Views ----------
-function hideAll() { for (const id of ["check", "who", "learn", "intro", "lesson", "free"]) $("v-" + id).hidden = true; }
+const VIEWS = ["setup", "who", "home", "learn", "intro", "lesson", "songs", "free", "settings"];
+let prevView = "home";
+function hideAll() { for (const id of VIEWS) $("v-" + id).hidden = true; }
 function show(v) {
-  if ((v === "learn" || v === "intro") && !saved.id) v = "who";
-  if (v !== "check") startFlow = false;
+  if (["home", "learn", "intro", "songs"].includes(v) && !saved.id) v = "who";
+  if (v !== "setup") startFlow = false;
+  if (v === "settings" && view !== "settings" && view !== "lesson") prevView = view;
   if (lesson) { stopDemo(); stopTimed(); hush(); lesson = null; clearKeys(); }
   stopBacking(0.4); songMode = false;
-  if (kbRange) { kbRange = null; buildKeyboard(); }
+  if (kbRange && !micTest) { kbRange = null; buildKeyboard(); }
   view = v; hideAll();
   $("v-" + v).hidden = false;
-  for (const id of ["check", "learn", "free"]) $("tab-" + id).classList.toggle("on", id === v || (v === "intro" && id === "learn"));
-  document.querySelector("nav").hidden = false;
   document.body.classList.remove("playing");
-  if (v === "learn") renderCourse();
+  keysFor(v);
+  if (v === "setup") renderSetup();
   if (v === "who") renderWho();
-  if (v === "free") renderSongs();
-  if (v === "check") updateCheck();
+  if (v === "home") renderHome();
+  if (v === "learn") renderCourse();
+  if (v === "songs") renderSongs();
+  if (v === "settings") renderSettings();
+  updateCheck();
   applySound();
   $("main").scrollTop = 0;
 }
-document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.v)));
+// The on-screen keyboard only shows where you play
+function keysFor(v) {
+  const on = v === "lesson" || v === "free" || (v === "setup" && (setupStep === "midi" || setupStep === "mic"));
+  document.body.classList.toggle("nokeys", !on);
+}
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+$("brand").addEventListener("click", () => saved.id ? show("home") : setupDone() ? goWho() : show("setup"));
+$("btn-gear").addEventListener("click", () => show("settings"));
+$("settings-back").addEventListener("click", () => show(VIEWS.includes(prevView) && prevView !== "settings" ? prevView : saved.id ? "home" : "who"));
 
-// ---------- Connection page ----------
+// ---------- First-time setup ----------
+const SETUP_KEY = "pianovibe_setup";
+let setupStep = "welcome", setupReturn = null;
+const setupPref = () => { try { return JSON.parse(localStorage.getItem(SETUP_KEY) || "null") || {}; } catch (e) { return {}; } };
+const setupMethod = () => setupPref().method || "";
+const setupDone = () => !!setupPref().done;
+function saveSetup(o) { try { localStorage.setItem(SETUP_KEY, JSON.stringify({ ...setupPref(), ...o })); } catch (e) {} }
+function openSetup(step, fromApp) { setupStep = step; setupReturn = fromApp ? (view === "setup" ? setupReturn : view) : null; show("setup"); }
+function renderSetup() {
+  for (const k of ["welcome", "method", "midi", "mic"]) $("wiz-" + k).hidden = k !== setupStep;
+  keysFor("setup");
+  $("wiz-method-back").hidden = !setupReturn;
+  const midiNo = midiState === "unsupported", micNo = !micAllowed();
+  const mb = document.querySelector('[data-method="midi"]'), cb = document.querySelector('[data-method="mic"]');
+  mb.disabled = midiNo; cb.disabled = micNo;
+  $("ch-midi-sub").textContent = midiNo ? "Not available in this browser. Use Chrome on an Android phone or a computer." : "A USB or MIDI cable connects your piano. For Android phones and computers.";
+  $("ch-mic-sub").textContent = micNo ? (framed ? "Works in the installed app on your own website, not inside claude.ai." : "This browser can't use the microphone.") : "This device listens to your piano through its microphone. Great for iPad and iPhone.";
+  if (setupStep === "mic") setMicUI();
+  updateCheck();
+}
+function finishSetup() {
+  saveSetup({ done: true });
+  if (setupReturn && saved.id) { const r = setupReturn; setupReturn = null; show(r === "setup" || r === "lesson" ? "home" : r); }
+  else goWho();
+}
+$("wiz-start").addEventListener("click", () => { audio(); setupStep = "method"; renderSetup(); });
+$("wiz-method-back").addEventListener("click", () => { const r = setupReturn; setupReturn = null; show(r || "home"); });
+document.querySelectorAll("[data-method]").forEach(b => b.addEventListener("click", () => {
+  const m = b.dataset.method;
+  saveSetup({ method: m });
+  if (m !== "mic" && mic.on) stopMic();
+  if (m === "touch") return finishSetup();
+  setupStep = m; renderSetup();
+  $("main").scrollTop = 0;
+}));
+$("check-back").addEventListener("click", () => { setupStep = "method"; renderSetup(); });
+$("check-go").addEventListener("click", () => finishSetup());
+$("mic-back").addEventListener("click", () => { endMicTest(false); setupStep = "method"; renderSetup(); });
+$("mic-go").addEventListener("click", () => finishSetup());
+
+// ---------- Piano status (header chip, setup screens, settings) ----------
 function updateCheck(text) {
   if (text) lastCheckText = text;
-  const midiOk = midiState === "connected", ok = midiOk || mic.on;
-  const cant = (midiState === "unsupported" || midiState === "blocked") && !mic.on;
-  $("check-text").textContent = mic.on && !midiOk ? (heardPiano ? "The app can hear your piano" : "Listening through the microphone") : ok && heardPiano ? "Your piano is connected and working" : lastCheckText;
-  $("check-status").classList.toggle("ok", ok);
+  const midiOk = midiState === "connected";
+  $("check-text").textContent = midiOk && heardPiano ? "Your piano is connected and working" : lastCheckText;
+  $("check-status").classList.toggle("ok", midiOk);
   $("check-test").hidden = !midiOk;
-  $("mic-panel").hidden = midiOk && !mic.on;
-  if (mic.on && !midiOk) for (const id of ["conn-dot", "conn-dot-3", "conn-dot-4"]) $(id).className = "dot ok";
-  $("check-steps").hidden = ok;
-  $("check-go").hidden = cant;
-  $("check-go").disabled = !ok || (mic.on && !midiOk && !!micTest);
-  $("check-go").textContent = ok && !heardPiano ? "Go to my lessons" : "Go to my lessons";
-  $("check-touch").textContent = cant ? "Continue with on-screen keys" : ok ? "Use on-screen keys" : "Continue without a piano";
-  $("check-touch").className = "btn" + (cant ? " primary grow" : "");
-  $("check-lead").textContent = mic.on && !midiOk ? (heardPiano ? "Great, the app can hear your piano through the microphone." : "Play one key on your piano. Its name should appear below.")
-    : midiState === "unsupported"
-    ? "This browser can't hear a MIDI piano. iPhone, iPad and Safari don't support it. You can still do every lesson with the on-screen keys, or use Chrome on Android or a computer with your cable."
-    : midiState === "blocked"
-    ? "Your browser supports MIDI, but this page isn't allowed to use it here. " + connHelp
-    : ok ? (heardPiano ? "Great, the app can hear your piano." : "Your piano is connected. Press any key to test it.")
-    : "Lessons work best when the app can hear your real piano. Connect it with your MIDI cable, then press a key.";
-  // Status on the lessons page
-  const hs = $("home-status");
-  hs.classList.toggle("ok", ok);
-  $("home-status-text").innerHTML = "";
-  const main = mic.on && !midiOk ? "Listening with the microphone" : ok ? lastCheckText : midiState === "none" ? "No piano connected" : midiState === "unsupported" ? "Using on-screen keys" : midiState === "blocked" ? "MIDI blocked here" : "Checking your piano…";
-  const sub = mic.on && !midiOk ? "Play one key at a time. In two-hand songs, the app listens for the top note." : ok ? "Lessons will listen to your real keys." : midiState === "none" ? "Plug in your MIDI cable to play on your real piano." : midiState === "unsupported" ? "This browser can't read a MIDI piano." : midiState === "blocked" ? "Lessons will use the on-screen keys." : "";
-  $("home-status-text").append(main);
-  if (sub) { const sm = document.createElement("small"); sm.textContent = sub; $("home-status-text").append(sm); }
-  $("home-status-btn").textContent = ok ? "Test" : "Connect piano";
-  $("home-status-btn").hidden = false;
-  if (midiState === "unsupported" && !mic.on) $("home-status-btn").textContent = micAllowed() ? "Use microphone" : "Details";
+  $("check-steps").hidden = midiOk || midiState === "unsupported" || midiState === "blocked";
+  $("check-go").disabled = !midiOk;
+  $("check-lead").textContent = midiState === "unsupported" ? "This browser can't read a MIDI piano. Go back and choose Piano, no cable, or On-screen keys."
+    : midiState === "blocked" ? "Your browser supports MIDI, but this page isn't allowed to use it here. " + connHelp
+    : midiOk ? (heardPiano ? "Great, the app can hear your piano." : "Your piano is connected. Press any key to test it.")
+    : "Follow these steps. The status above turns green when your piano is found.";
+  $("mic-go").disabled = !mic.on || !!micTest;
+  const m = setupMethod();
+  let cls = "", label = "On-screen keys";
+  if (midiOk) { cls = "ok"; label = "Piano connected"; }
+  else if (mic.on) { cls = "ok"; label = "Listening"; }
+  else if (m === "midi") { cls = "warn"; label = "No piano found"; }
+  else if (m === "mic") { cls = "warn"; label = micAllowed() ? "Tap to listen" : "Mic unavailable"; }
+  $("conn-dot").className = "dot " + cls;
+  $("chip-text").textContent = label;
+  if (view === "settings") renderSettings();
 }
-$("check-go").addEventListener("click", () => goWho());
-$("check-touch").addEventListener("click", () => goWho());
-$("home-status-btn").addEventListener("click", () => show("check"));
+$("chip").addEventListener("click", () => {
+  if (setupMethod() === "mic" && !mic.on && micAllowed()) return startMic();
+  openSetup("method", true);
+});
+function renderSettings() {
+  const m = setupMethod();
+  $("set-piano").textContent = midiState === "connected" ? lastCheckText + "."
+    : mic.on ? "Listening to your piano through the microphone."
+    : m === "mic" ? "Microphone is off. Tap the status button at the top to start listening."
+    : m === "midi" ? "You chose a cable, but no piano is connected right now."
+    : "Playing with the on-screen keys.";
+  $("set-mictest").hidden = !(m === "mic" && micAllowed());
+}
+$("set-change").addEventListener("click", () => openSetup("method", true));
+$("set-mictest").addEventListener("click", () => openSetup("mic", true));
 
-// ---------- Lessons page ----------
+// ---------- Home ----------
 const starText = n => "★".repeat(n) + `<span class="off">${"★".repeat(3 - n)}</span>`;
 const unlocked = i => i === 0 || !!saved.done[LESSONS[i - 1].id];
-function renderMe() {
-  $("me-av").innerHTML = `<span class="av" style="background:${esc(saved.color)};width:48px;height:48px">${esc((saved.name || "?").trim().charAt(0).toUpperCase())}</span>`;
-  $("me-title").textContent = `${saved.name}'s lessons`;
+let continueAction = () => {};
+function renderHome() {
+  $("me-av").innerHTML = `<span class="av" style="background:${esc(saved.color)};width:52px;height:52px">${esc((saved.name || "?").trim().charAt(0).toUpperCase())}</span>`;
+  $("me-title").textContent = `Hi, ${saved.name}!`;
   const n = streak(saved), today = saved.days[dayKey()];
-  const mins = today ? Math.max(1, Math.round(today.secs / 60)) : 0;
-  $("me-sub").textContent = (n ? `${n}-day streak` : "No streak yet") + " · " + (today ? `practised ${mins} min today` : "practise today to " + (n ? "keep your streak" : "start a streak"));
-}
-function renderCourse() {
-  renderMe();
+  $("me-sub").textContent = n ? `${n}-day streak${today ? "" : " · play today to keep it"}` : "Play today to start a streak";
   const nextIdx = LESSONS.findIndex(l => !saved.done[l.id]);
-  const n = nextIdx === -1 ? 0 : nextIdx;
-  const doneCount = LESSONS.filter(l => saved.done[l.id]).length;
-  $("next-label").textContent = nextIdx === -1 ? `All ${LESSONS.length} lessons done` : `Up next · ${doneCount} of ${LESSONS.length} done`;
-  $("next-title").textContent = nextIdx === -1 ? "Replay any lesson" : LESSONS[n].title;
-  $("continue").onclick = () => openLesson(n);
-  $("continue").textContent = "Open lesson";
   const r = saved.resume, ri = r ? LESSONS.findIndex(l => l.id === r.lesson) : -1;
   if (ri !== -1 && r.step > 0 && r.step < LESSONS[ri].steps.length) {
-    $("next-label").textContent = "Continue where you left off";
-    $("next-title").textContent = `${LESSONS[ri].title} · step ${r.step + 1} of ${LESSONS[ri].steps.length}`;
-    $("continue").textContent = "Continue";
-    $("continue").onclick = () => startLesson(ri, r.step);
+    $("tile-continue-title").textContent = "Continue";
+    $("tile-continue-sub").textContent = `${LESSONS[ri].title} · step ${r.step + 1} of ${LESSONS[ri].steps.length}`;
+    continueAction = () => startLesson(ri, r.step);
+  } else if (nextIdx === -1) {
+    $("tile-continue-title").textContent = "Play a song";
+    $("tile-continue-sub").textContent = "You've finished every lesson!";
+    continueAction = () => show("songs");
+  } else {
+    $("tile-continue-title").textContent = nextIdx === 0 ? "Start your first lesson" : "Next lesson";
+    $("tile-continue-sub").textContent = `Lesson ${nextIdx + 1}: ${LESSONS[nextIdx].title}`;
+    continueAction = () => startLesson(nextIdx, 0);
   }
+  const done = LESSONS.filter(l => saved.done[l.id]).length;
+  $("tile-lessons-sub").textContent = `${done} of ${LESSONS.length} done`;
+  $("tile-songs-sub").textContent = `${SONGS.length} songs`;
+}
+$("tile-continue").addEventListener("click", () => continueAction());
+$("tile-lessons").addEventListener("click", () => show("learn"));
+$("tile-songs").addEventListener("click", () => show("songs"));
+
+// ---------- Lessons list: only the current unit is open ----------
+function renderCourse() {
+  const nextIdx = LESSONS.findIndex(l => !saved.done[l.id]);
   let i = 0;
-  $("course").innerHTML = COURSE.map(u => `<div class="unit"><h3>${u.title}</h3><p>${u.desc}</p><div class="lessons">${u.lessons.map(l => {
-    const idx = i++, d = saved.done[l.id], open = unlocked(idx);
-    const cls = d ? "done" : (idx === nextIdx ? "next" : (open ? "" : "locked"));
-    return `<button class="lesson ${cls}" data-i="${idx}" ${open ? "" : "disabled aria-disabled=\"true\""}><span class="num">${d ? "✓" : idx + 1}</span><span class="t">${l.title}<small>${open ? l.sub : "Finish the previous lesson to unlock"}</small></span>${d ? `<span class="stars">${starText(d.stars)}</span>` : ""}</button>`;
-  }).join("")}</div></div>`).join("");
+  $("course").innerHTML = COURSE.map((u, ui) => {
+    const start = i;
+    const rows = u.lessons.map(l => {
+      const idx = i++, d = saved.done[l.id], open = unlocked(idx);
+      const cls = d ? "done" : (idx === nextIdx ? "next" : (open ? "" : "locked"));
+      return `<button class="lesson ${cls}" data-i="${idx}" ${open ? "" : "disabled aria-disabled=\"true\""}><span class="num">${d ? "✓" : open ? idx + 1 : "🔒"}</span><span class="t">${l.title}<small>${open ? l.sub : "Finish the lesson before it to unlock"}</small></span>${d ? `<span class="stars">${starText(d.stars)}</span>` : ""}</button>`;
+    }).join("");
+    const done = u.lessons.filter(l => saved.done[l.id]).length;
+    const isOpen = nextIdx === -1 ? ui === 0 : nextIdx >= start && nextIdx < start + u.lessons.length;
+    return `<details class="unit"${isOpen ? " open" : ""}><summary><b>${u.title}</b><span class="muted">${done === u.lessons.length ? "✓ " : ""}${done}/${u.lessons.length}</span></summary><div class="lessons">${rows}</div></details>`;
+  }).join("");
   $("course").querySelectorAll(".lesson:not([disabled])").forEach(b => b.addEventListener("click", () => openLesson(+b.dataset.i)));
 }
 
@@ -1202,15 +1353,20 @@ $("intro-home").addEventListener("click", () => show("learn"));
 $("intro-start").addEventListener("click", () => startLesson(li));
 $("intro-prev").addEventListener("click", () => li > 0 && openLesson(li - 1));
 $("intro-next").addEventListener("click", () => openLesson(li + 1));
-const LEVEL_NOTE = { Easy: "Right hand, a few notes at a time", Medium: "Wider stretches and both hands taking turns", Hard: "Both hands together and black keys" };
+const LEVEL_NOTE = { Easy: "Right hand, a few notes at a time.", Medium: "Wider stretches and both hands taking turns.", Hard: "Both hands together and black keys." };
+let songLevel = "Easy";
 function renderSongs() {
-  $("songs").innerHTML = ["Easy", "Medium", "Hard"].map(L => `<div class="unit"><h3><span class="lvl ${L}">${L}</span>${LEVEL_NOTE[L]}</h3><div class="lessons">${SONGS.map((g, i) => {
-    if (g.level !== L) return "";
+  $("level-chips").innerHTML = ["Easy", "Medium", "Hard"].map(L => `<button data-l="${L}" class="${L === songLevel ? "on" : ""}">${L}</button>`).join("");
+  $("level-chips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { songLevel = b.dataset.l; renderSongs(); }));
+  $("level-note").textContent = LEVEL_NOTE[songLevel];
+  $("songs").innerHTML = SONGS.map((g, i) => {
+    if (g.level !== songLevel) return "";
     const h = saved.songs && saved.songs[g.title], best = h && h.length ? Math.max(...h.map(x => x.acc)) : null;
     return `<button class="lesson" data-song="${i}"><span class="num">♪</span><span class="t">${esc(g.title)}<small>${esc(g.combo)}</small></span>${best != null ? `<span class="song-best">best ${best}%</span>` : ""}</button>`;
-  }).join("")}</div></div>`).join("");
+  }).join("");
   $("songs").querySelectorAll("[data-song]").forEach(b => b.addEventListener("click", () => startSong(+b.dataset.song)));
 }
+$("just-play").addEventListener("click", () => show("free"));
 let songIdx = 0;
 function startSong(i) {
   songIdx = i;
@@ -1221,15 +1377,14 @@ function startLesson(i, step = 0, custom = null) {
   audio();
   hideAll();
   lesson = custom || LESSONS[i]; if (!custom) li = i; si = step; scores = []; view = "lesson"; lastActive = Date.now();
-  $("exit").textContent = lesson.free ? "⌂ Songs" : "⌂ All lessons";
+  keysFor("lesson");
   kbRange = lessonRange(lesson); buildKeyboard();
   $("v-lesson").hidden = false;
-  document.querySelector("nav").hidden = true;
   document.body.classList.add("playing");
   applySound();
   renderStep();
 }
-function closeLesson() { show(lesson && lesson.free ? "free" : "learn"); }
+function closeLesson() { show(lesson && lesson.free ? "songs" : "learn"); }
 $("exit").addEventListener("click", closeLesson);
 
 // Random practice order: every note at least once, never the same note three times running
@@ -1291,7 +1446,11 @@ function renderStep() {
   $("progress").style.width = (si / lesson.steps.length * 100) + "%";
   $("step-count").textContent = `${si + 1} / ${lesson.steps.length}`;
   $("step-title").textContent = s.title;
-  $("step-text").textContent = s.text;
+  const short = shortText(s);
+  const rest = s.text.startsWith(short) ? s.text.slice(short.length).trim() : s.text;
+  $("step-text").textContent = short;
+  $("step-full").textContent = rest; $("step-full").hidden = true;
+  $("step-more").hidden = !rest; $("step-more").textContent = "More";
   $("step-tip").textContent = "";
   setFeedback("");
   $("staff").toggleAttribute("hidden", !st.items.length);
@@ -1309,7 +1468,8 @@ function renderStep() {
     demoTimers.push(setTimeout(() => demo(s.notes, s.backing), 600));
   } else if (s.type === "play" && saved.opts.timed) {
     st.timed = true;
-    $("step-text").textContent = "Play along in time with the music. The song keeps going, so try to play each note right on its beat.";
+    $("step-text").textContent = shortText(s);
+    $("step-full").textContent = "Play along in time with the music. The song keeps going, so try to play each note right on its beat."; $("step-more").hidden = false;
     $("step-tip").textContent = `Play each note when its turn comes. The song keeps moving at ${saved.opts.bpm} beats a minute.`;
     setFeedback("Press Start, then listen for the count-in: 1, 2, 3, 4.", "info");
     actions([{ label: "Hear it", fn: () => demo(s.notes, s.backing, 60 / saved.opts.bpm) }, { label: "Start", cls: "primary grow", fn: startTimed }]);
@@ -1326,6 +1486,17 @@ function renderStep() {
   speak(s.title + ". " + s.text);
   $("main").scrollTop = 0;
 }
+function shortText(s) {
+  if (s.type === "meet") return `Play ${noteTitle(s.note)} three times.`;
+  if (s.type === "find") return s.note != null ? `Play ${noteTitle(s.note)}, the yellow key.` : "Play any C.";
+  if (s.type === "drill") return s.hints ? "Play each yellow key." : "Read the staff and play each note.";
+  if (s.type === "listen") return "Listen first and watch the keys.";
+  if (s.type === "play") return saved.opts.timed ? "Play along in time with the music." : "Your turn: play each yellow key.";
+  if (s.type === "name") return "Tap the letter name of the yellow note.";
+  const m = s.text.match(/^.*?[.!?](\s|$)/);
+  return m ? m[0].trim() : s.text;
+}
+$("step-more").addEventListener("click", () => { const f = $("step-full"); f.hidden = !f.hidden; $("step-more").textContent = f.hidden ? "More" : "Less"; });
 function renderLetters() {
   const box = $("step-actions"); box.innerHTML = "";
   const wrap = document.createElement("div"); wrap.className = "letters";
@@ -1456,7 +1627,7 @@ function finishLesson() {
     const stars = scores.length ? Math.min(...scores) : 3;
     logPractice(); $("progress").style.width = "100%"; speak("Song complete!");
     return modal("Song complete", `${lesson.title}: ${"★".repeat(stars)}${"☆".repeat(3 - stars)}.`, [
-      { label: "Song list", fn: () => show("free") },
+      { label: "Song list", fn: () => show("songs") },
       { label: "Play again", cls: "primary", fn: () => startSong(songIdx) }
     ]);
   }
@@ -1575,7 +1746,7 @@ function renderWho() {
     return `<div class="who-card" role="button" tabindex="0" data-id="${esc(p.id)}"><button class="edit" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">${PENCIL}</button><span class="av" style="background:${esc(p.color)};width:64px;height:64px;font-size:1.7rem">${esc(p.name.trim().charAt(0).toUpperCase())}</span><b>${esc(p.name)}</b><small>${done} of ${LESSONS.length} lessons${n ? `<br>${n}-day streak` : ""}</small></div>`;
   }).join("") + (ps.length ? `<button class="who-card add" id="who-add">+ Add learner</button>` : "");
   $("who-grid").querySelectorAll(".who-card[data-id]").forEach(c => {
-    const go = () => { useProfile(c.dataset.id); show("learn"); };
+    const go = () => { useProfile(c.dataset.id); show("home"); };
     c.addEventListener("click", e => { if (!e.target.closest(".edit")) go(); });
     c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target === c) { e.preventDefault(); go(); } });
   });
@@ -1610,7 +1781,7 @@ $("who-save").addEventListener("click", () => {
   if (data.profiles.some(p => p !== editing && p.name.toLowerCase() === name.toLowerCase())) { $("who-error").textContent = "Someone already has that name. Try another."; return; }
   if (editing) { editing.name = name; editing.color = pickColor; editing.updated = Date.now(); store(); if (saved === editing) useProfile(editing.id); renderWho(); return; }
   const p = newProfile(name, pickColor); data.profiles.push(p); store();
-  useProfile(p.id); show("learn");
+  useProfile(p.id); show("home");
 });
 $("who-name").addEventListener("keydown", e => { if (e.key === "Enter") $("who-save").click(); });
 $("who-cancel").addEventListener("click", () => { $("who-form").hidden = true; });
@@ -1771,7 +1942,7 @@ const MIC_PREF = "pianovibe_mic";
 const setSession = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} };
 async function startMic() {
   if (!micAllowed() || mic.on || mic.starting) return;
-  mic.starting = true; mic.error = ""; setMicUI();
+  mic.starting = true; mic.error = ""; hush(); stopBacking(0.1); applySound(); setMicUI();
   const slow = setTimeout(() => { if (mic.starting) { mic.error = "Timeout"; setMicUI(); } }, 8000);
   try {
     // iPhone and iPad: a "playback" audio session blocks the microphone, so allow recording first
@@ -1784,7 +1955,7 @@ async function startMic() {
     Object.assign(mic, { on: true, stream, an, buf: new Float32Array(an.fftSize), cur: null, cand: null, stable: 0, calib: [], floor: 0.004, error: "" });
     mic.timer = setInterval(micTick, 25);
     try { localStorage.setItem(MIC_PREF, "1"); } catch (e) {}
-    if (view === "check" || !localStorage.getItem(MIC_OK)) startMicTest();
+    if (view === "setup" || !localStorage.getItem(MIC_OK)) startMicTest();
   } catch (e) { mic.error = (e && e.name) || "Error"; setSession("playback"); }
   clearTimeout(slow); mic.starting = false;
   setMicUI(); updateCheck(); applySound();
@@ -1822,7 +1993,10 @@ function micTick() {
   rms = Math.sqrt(rms / mic.buf.length);
   if (!$("mic-meter").hidden) $("mic-level").style.width = Math.min(100, rms * 500) + "%";
   if (micTest && micTest.phase === "quiet") {
+    if (performance.now() < micTest.quietFrom) return;
     micTest.q.push(rms);
+    const left = Math.ceil((80 - micTest.q.length) / 40);
+    $("mic-test-note").innerHTML = `Shh… ${Math.max(1, left)}<small>Measuring how quiet the room is</small>`;
     if (micTest.q.length >= 80) { const c = [...micTest.q].sort((x, y) => x - y); mic.floor = Math.max(0.004, c[Math.floor(c.length * 0.75)] * 2.5); mic.calib = c; nextMicTarget(); }
     return;
   }
@@ -1860,13 +2034,15 @@ function setMicUI() {
   $("mic-meter").hidden = !mic.on;
   $("mic-sens-wrap").hidden = !mic.on;
   $("mic-btn").hidden = !can;
-  $("mic-btn").textContent = mic.starting ? "Starting the microphone…" : mic.on ? "Stop listening" : "Listen with the microphone";
+  $("mic-btn").textContent = mic.starting ? "Starting the microphone…" : mic.on ? "Stop listening" : "Start listening";
   $("mic-btn").disabled = !!mic.starting;
   $("mic-text").className = mic.error ? "feedback bad" : "muted";
+  $("mic-text").hidden = !!micTest && !mic.error;
   $("mic-retest").hidden = !mic.on || !!micTest;
   $("mic-skip").hidden = !micTest;
+  $("mic-skip").className = "btn primary";
   $("mic-test").hidden = !micTest;
-  $("mic-btn").className = "btn" + (mic.on ? "" : midiState === "connected" ? "" : " primary");
+  $("mic-btn").className = "btn" + (mic.on ? "" : " primary");
   $("mic-text").textContent = mic.starting && !mic.error ? "If your iPhone or iPad asks to use the microphone, tap Allow."
     : mic.error === "Timeout" ? "The microphone didn't respond. Close PianoVibe completely (swipe it away), reopen it and try again. If it still doesn't start, open Settings > Privacy & Security > Microphone, and check Settings > Safari > Microphone is set to Ask or Allow."
     : mic.error === "NotFoundError" ? "No microphone was found on this device."
@@ -1875,19 +2051,27 @@ function setMicUI() {
     : mic.error === "NotAllowedError" ? "Microphone access was blocked. On iPhone or iPad, open Settings > Safari > Microphone and choose Allow, then close PianoVibe completely and reopen it. On Android, tap the lock icon by the address, then Permissions. Then try again."
     : mic.error ? "The microphone didn't start. Check no other app is using it, then try again."
     : mic.on ? "Listening. Play one key at a time. If notes are missed, raise the sensitivity; if the app hears notes you didn't play, lower it."
-    : "Put this device near your piano. The app listens for one key at a time, so it works best for single notes. In two-hand songs it listens for the top note.";
+    : "Put this device on the piano's music stand, then tap Start listening. A short test checks the app hears your notes.";
 }
 $("mic-btn").addEventListener("click", () => mic.on ? stopMic() : startMic());
 
 // ---------- Microphone test: measure the room, then check three notes are heard correctly ----------
 const MIC_TARGETS = [[60, "Middle C"], [67, "G"], [48, "Low C"]];
+const MIC_WHERE = {
+  60: "On your piano: the white key just left of the two black keys, in the middle of the keyboard.",
+  67: "On your piano: the white key between the first two of the three black keys, just above Middle C.",
+  48: "On your piano: the C one octave below Middle C, eight white keys to the left."
+};
 function startMicTest() {
-  micTest = { phase: "quiet", q: [], k: -1, tries: 0, octave: false, timer: null };
+  micTest = { phase: "quiet", q: [], k: -1, tries: 0, octave: false, timer: null, nudge: null, quietFrom: performance.now() + 700 };
   kbBeforeTest = kbRange; kbRange = [48, 72]; buildKeyboard();
-  $("mic-test-step").textContent = "Step 1: stay quiet for 2 seconds while the app measures the room.";
-  $("mic-test-note").innerHTML = "–<small>Measuring background noise…</small>";
+  $("mic-test-intro").hidden = false;
+  $("mic-test-step").textContent = "Step 1 of 4: Stay quiet";
+  $("mic-test-hint").textContent = "Don't play anything for 2 seconds while the app measures the room.";
+  $("mic-test-note").innerHTML = "Shh…<small>Measuring how quiet the room is</small>";
   $("mic-test-msg").textContent = ""; $("mic-test-msg").className = "feedback";
   renderMicList(); setMicUI(); updateCheck();
+  setTimeout(() => $("mic-panel").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
 }
 function renderMicList() {
   $("mic-test-list").innerHTML = ["Quiet room", ...MIC_TARGETS.map(t => t[1])].map((t, i) => {
@@ -1903,8 +2087,12 @@ function nextMicTarget() {
   micTest.phase = "note"; micTest.k++; micTest.tries = 0;
   if (micTest.k >= MIC_TARGETS.length) return endMicTest(true);
   const [m, name] = MIC_TARGETS[micTest.k];
-  $("mic-test-step").textContent = `Step ${micTest.k + 2}: play ${name} on your piano, the yellow key, and let it ring.`;
-  $("mic-test-note").innerHTML = "–<small>Listening…</small>";
+  $("mic-test-step").textContent = `Step ${micTest.k + 2} of 4: Play ${name}`;
+  $("mic-test-hint").textContent = `${MIC_WHERE[m]} It's shown in yellow on the keyboard at the bottom of the screen. Press it once and let it ring.`;
+  $("mic-test-note").innerHTML = "♪<small>Listening… play it now</small>";
+  $("mic-test-msg").textContent = ""; $("mic-test-msg").className = "feedback";
+  clearTimeout(micTest.nudge);
+  micTest.nudge = setTimeout(() => { if (micTest && micTest.phase === "note") { $("mic-test-msg").className = "feedback info"; $("mic-test-msg").textContent = `Haven't heard ${name} yet. Play a little louder, or move the device closer to the piano.`; } }, 8000);
   renderMicList(); markTestKey();
 }
 function micTestHeard(m) {
@@ -1916,7 +2104,7 @@ function micTestHeard(m) {
     if (m !== want) micTest.octave = true;
     msg.textContent = m === want ? `✓ That's ${name}.` : `✓ That's a C. The app heard it one octave off, which is normal for pianos; lessons correct for it.`;
     msg.className = "feedback good"; flash(want, "ok");
-    clearTimeout(micTest.timer);
+    clearTimeout(micTest.timer); clearTimeout(micTest.nudge);
     micTest.phase = "wait";
     micTest.timer = setTimeout(() => { if (micTest) nextMicTarget(); }, 1300);
     return;
@@ -1929,7 +2117,7 @@ function micTestHeard(m) {
 }
 function endMicTest(passed) {
   if (!micTest) return;
-  clearTimeout(micTest.timer);
+  clearTimeout(micTest.timer); clearTimeout(micTest.nudge);
   const octave = micTest.octave;
   micTest = null;
   kbRange = kbBeforeTest; buildKeyboard();
@@ -1938,6 +2126,7 @@ function endMicTest(passed) {
     heardPiano = true;
     $("mic-test").hidden = false;
     $("mic-test-step").textContent = "Microphone test passed.";
+    $("mic-test-intro").hidden = true; $("mic-test-hint").textContent = "";
     $("mic-test-note").innerHTML = "✓<small>The app heard every note correctly</small>";
     $("mic-test-msg").textContent = octave ? "Some notes were heard an octave off. That's normal for pianos, and lessons correct for it." : "You're ready to play.";
     $("mic-test-msg").className = "feedback good";
@@ -1947,7 +2136,7 @@ function endMicTest(passed) {
   updateCheck();
 }
 $("mic-retest").addEventListener("click", () => { if (mic.on) startMicTest(); });
-$("mic-skip").addEventListener("click", () => endMicTest(false));
+$("mic-skip").addEventListener("click", () => { endMicTest(false); if (view === "setup") finishSetup(); });
 // Turn listening back on at the first tap if it was on last time
 document.addEventListener("pointerdown", function again() { document.removeEventListener("pointerdown", again); try { if (localStorage.getItem(MIC_PREF) && micAllowed()) startMic(); } catch (e) {} }, { once: true });
 
@@ -1956,7 +2145,7 @@ if (location.search.includes("pvtest")) window.__pv = { get st() { return st; },
 // ---------- Start ----------
 buildKeyboard();
 setMicUI();
-show("check");
+if (setupDone()) goWho(); else { setupStep = "welcome"; show("setup"); }
 applySound();
 loading.then(() => { if (data.active && data.profiles.some(p => p.id === data.active)) useProfile(data.active); });
 // Installed as an app on your own website: keep working offline
