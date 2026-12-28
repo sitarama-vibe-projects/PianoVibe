@@ -6,6 +6,7 @@ A step-by-step piano course for beginners. It runs in the browser and can be ins
 
 - `index.html` – the app
 - `samples/` – the piano sounds (Salamander Grand Piano by Alexander Holm, CC BY 3.0)
+- `voice.json` – the recorded voice for all instructions (made with the Kokoro text-to-speech model, voice "Heart", Apache 2.0)
 - `icons/` and `manifest.webmanifest` – the app icon and install details
 - `sw.js` – lets the app work offline after the first visit
 

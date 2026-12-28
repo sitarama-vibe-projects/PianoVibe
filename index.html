@@ -1050,8 +1050,57 @@ function voiceScore(v) {
 const englishVoices = () => { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a)); } catch (e) { return []; } };
 // Always chosen automatically from the voices already on the device
 const pickVoice = () => englishVoices()[0] || null;
+// ---------- Recorded voice ("Heart"), with the device's voice only as a backup ----------
+let voicePack = null, voiceEl = null, voiceQueue = [], voicePlaying = false;
+const voiceUrls = {};
+const vkey = t => t.trim().replace(/\s+/g, " ").toLowerCase();
+const VOICE_RATE = { 0.75: 0.88, 0.85: 1, 1: 1.15 };
+const SILENT_MP3 = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA2AAVVVVVVVVVVVVVVVVVVVxcXFxcXFxcXFxcXFxcY6Ojo6Ojo6Ojo6Ojo6Oqqqqqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fHx8fj4+Pj4+Pj4+Pj4+Pj4///////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEIAAAAAAAAANgmVBi7QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+fetch("voice.json").then(r => r.ok ? r.json() : null).then(d => { if (d && d.clips) voicePack = d.clips; }).catch(() => {});
+function clipUrl(sentence) {
+  const k = vkey(sentence);
+  if (!voicePack || !voicePack[k]) return null;
+  if (!voiceUrls[k]) {
+    const bin = atob(voicePack[k]), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    voiceUrls[k] = URL.createObjectURL(new Blob([u8], { type: "audio/mpeg" }));
+  }
+  return voiceUrls[k];
+}
+function voicePlayer() {
+  if (!voiceEl) {
+    voiceEl = new Audio(); voiceEl.preload = "auto";
+    voiceEl.addEventListener("ended", nextVoice);
+    voiceEl.addEventListener("error", nextVoice);
+  }
+  return voiceEl;
+}
+// iPhone and iPad only let a page play audio it has started from a tap once, so unlock the player on the first tap
+document.addEventListener("pointerdown", function unlockVoice() {
+  document.removeEventListener("pointerdown", unlockVoice);
+  try { const el = voicePlayer(); if (!voicePlaying) { el.src = SILENT_MP3; const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {}
+}, { once: true });
+function nextVoice() {
+  const u = voiceQueue.shift();
+  if (!u) { voicePlaying = false; return; }
+  const el = voicePlayer();
+  voicePlaying = true;
+  el.src = u;
+  el.defaultPlaybackRate = el.playbackRate = VOICE_RATE[saved.opts.voiceRate] || 1;
+  el.preservesPitch = true; el.webkitPreservesPitch = true;
+  const pr = el.play();
+  if (pr && pr.catch) pr.catch(() => { voicePlaying = false; voiceQueue = []; });
+}
 function speak(text, force) {
   if (!force && (!saved.opts.voice || saved.opts.muted)) return;
+  const parts = (String(text).match(/[^.!?]+[.!?]*/g) || [text]).map(t => t.trim()).filter(Boolean);
+  const urls = parts.map(clipUrl);
+  if (urls.length && urls.every(Boolean)) {
+    try { speechSynthesis.cancel(); } catch (e) {}
+    voiceQueue = urls; if (voiceEl) voiceEl.pause();
+    nextVoice();
+    return;
+  }
   if (!("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel();
@@ -1067,7 +1116,11 @@ function speak(text, force) {
 }
 function renderVoiceOptions() { $("opt-voicerate").value = String(saved.opts.voiceRate || 0.85); }
 try { speechSynthesis.addEventListener("voiceschanged", () => { if (view === "settings") renderVoiceOptions(); }); } catch (e) {}
-const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+const hush = () => {
+  try { speechSynthesis.cancel(); } catch (e) {}
+  voiceQueue = []; voicePlaying = false;
+  if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
+};
 
 // ---------- Keyboard ----------
 const wide = window.matchMedia("(min-width: 641px)");
@@ -1284,7 +1337,7 @@ $("chip").addEventListener("click", () => {
   openSetup("method", true);
 });
 $("opt-voicerate").addEventListener("change", e => { saved.opts.voiceRate = +e.target.value; store(); });
-$("voice-test").addEventListener("click", () => speak("Hello! Let's play the piano together. Put your thumb on Middle C.", true));
+$("voice-test").addEventListener("click", () => speak(VOICE_TEST, true));
 function renderSettings() {
   renderVoiceOptions();
   const m = setupMethod();
@@ -1542,7 +1595,18 @@ function nextStep() {
   if (si < lesson.steps.length - 1) { si++; renderStep(); return; }
   finishLesson();
 }
-const praise = () => ["Great!", "Well done!", "That's it!", "Perfect!", "Nice!"][Math.floor(Math.random() * 5)];
+const PRAISE = ["Great!", "Well done!", "That's it!", "Perfect!", "Nice!"];
+const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+// Every line the app can say (used to make the recorded voice)
+const VOICE_TEST = "Hello! Let's play the piano together. Put your thumb on Middle C.";
+function allSpeech() {
+  const out = new Set(), add = t => out.add(t);
+  [...LESSONS.flatMap(l => l.steps), ...SONGS.flatMap(g => song(g.title, g.str, g.pos))].forEach(s => add(s.title + ". " + s.text));
+  PRAISE.forEach(add);
+  for (let m = 48; m <= 84; m++) { add(`You know ${noteTitle(m)}.`); add(`That's ${noteTitle(m)}.`); add(`That's ${letterOf(m)}.`); }
+  ["Excellent!", "Nicely done!", "You made it to the end!", "Excellent timing!", "Lesson complete!", "Song complete!", VOICE_TEST].forEach(add);
+  return [...out];
+}
 function finishStep() {
   const s = lesson.steps[si], n = st.items.length;
   st.done = true;
@@ -2033,7 +2097,7 @@ function micTick() {
   }
   if (mic.calib.length < 40) { mic.calib.push(rms); if (mic.calib.length === 40) { const c = [...mic.calib].sort((x, y) => x - y); mic.floor = Math.max(0.004, c[20] * 2.5); } }
   const now = performance.now();
-  const busy = now < appSoundUntil || demoing || ("speechSynthesis" in window && speechSynthesis.speaking);
+  const busy = now < appSoundUntil || demoing || voicePlaying || ("speechSynthesis" in window && speechSynthesis.speaking);
   const thr = mic.floor * (+$("mic-sens").value || 1);
   const last = mic.lastRms; mic.lastRms = rms;
   if (busy) return;
@@ -2172,7 +2236,7 @@ $("mic-skip").addEventListener("click", () => { endMicTest(false); if (view === 
 document.addEventListener("pointerdown", function again() { document.removeEventListener("pointerdown", again); try { if (localStorage.getItem(MIC_PREF) && micAllowed()) startMic(); } catch (e) {} }, { once: true });
 
 // Test hook (only with ?pvtest in the address)
-if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; }, start: (i, k) => startLesson(i, k) };
+if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; }, start: (i, k) => startLesson(i, k), speech: () => allSpeech(), voiceMissing: () => allSpeech().flatMap(t => (t.match(/[^.!?]+[.!?]*/g) || [t]).map(x => x.trim()).filter(Boolean)).filter(x => !voicePack || !voicePack[vkey(x)]), get voicePlaying() { return voicePlaying; } };
 // ---------- Start ----------
 buildKeyboard();
 setMicUI();
