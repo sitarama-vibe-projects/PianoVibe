@@ -242,6 +242,31 @@ details.unit .lesson { background: var(--bg); }
 .lvls button { flex: 1; }
 @media (max-width: 480px) { .brand span { display: none; } .sound { gap: 5px; } .icon-btn { width: 40px; height: 40px; } }
 .voice-sel { width: auto; max-width: 52vw; padding: 8px; font-size: 15px; }
+.goal { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 14px; }
+.goal-t { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.goal .bar { height: 10px; border-radius: 5px; background: var(--stage); overflow: hidden; margin-top: 8px; }
+.goal .bar i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 5px; transition: width 0.4s; }
+.goal.done { border-color: var(--good); }
+.tile.row { flex-direction: row; align-items: center; gap: 14px; width: 100%; min-height: 76px; margin-bottom: 12px; }
+.tile.row b { display: block; }
+.tile.row small { display: block; }
+.tile.row.done { border-color: var(--good); }
+.stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
+.sticker { background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 14px 10px; text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.sticker .em { font-size: 2.4rem; line-height: 1.1; }
+.sticker b { font-size: 0.95rem; }
+.sticker small { color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
+.sticker.off .em { filter: grayscale(1); opacity: 0.35; }
+.sticker.on { border-color: var(--gold); }
+.game-group { margin-top: 18px; }
+.game-group h3 { font-size: 1.05rem; }
+.game-group p { color: var(--muted); font-size: 0.9rem; margin: 2px 0 8px; }
+.update-bar { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 60; background: var(--panel); border: 2px solid var(--accent); border-radius: 14px; padding: 10px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+.update-bar span { flex: 1; min-width: 160px; font-weight: 700; }
+.update-bar .btn { padding: 8px 14px; min-height: 40px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 70; background: var(--panel); border: 2px solid var(--gold); border-radius: 14px; padding: 10px 16px; font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,0.4); max-width: calc(100% - 24px); }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 65; }
+.timer { font-variant-numeric: tabular-nums; }
 .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
 .modal .card { width: min(380px, 100%); }
 
@@ -362,10 +387,14 @@ details.unit .lesson { background: var(--bg); }
       <div class="me-t"><h2 id="me-title">Hi!</h2><p class="muted" id="me-sub"></p></div>
       <button class="btn" id="me-switch">Switch</button>
     </div>
+    <div class="goal" id="goal"><div class="goal-t"><b id="goal-text">Today: 0 of 10 minutes</b><span class="muted" id="goal-note"></span></div><div class="bar"><i id="goal-bar"></i></div></div>
     <button class="tile go" id="tile-continue"><span class="t-ico">▶</span><span><b id="tile-continue-title">Start your first lesson</b><small id="tile-continue-sub"></small></span></button>
+    <button class="tile row" id="tile-warmup"><span class="t-ico">☀️</span><span><b>Daily warm-up</b><small id="tile-warmup-sub">3 minutes on your trickiest notes</small></span></button>
     <div class="tiles">
       <button class="tile" id="tile-lessons"><span class="t-ico">📚</span><b>Lessons</b><small id="tile-lessons-sub"></small></button>
       <button class="tile" id="tile-songs"><span class="t-ico">🎵</span><b>Songs</b><small id="tile-songs-sub"></small></button>
+      <button class="tile" id="tile-games"><span class="t-ico">🎮</span><b>Games</b><small>Note reading and ear training</small></button>
+      <button class="tile" id="tile-stickers"><span class="t-ico">🏅</span><b>Stickers</b><small id="tile-stickers-sub"></small></button>
     </div>
   </section>
 
@@ -423,6 +452,17 @@ details.unit .lesson { background: var(--bg); }
     <div class="lessons" id="songs"></div>
   </section>
 
+  <section class="view" id="v-games" hidden>
+    <div class="topbar"><button class="btn" data-go="home">‹ Home</button><h2>Games</h2><span></span></div>
+    <div id="games"></div>
+  </section>
+
+  <section class="view" id="v-stickers" hidden>
+    <div class="topbar"><button class="btn" data-go="home">‹ Home</button><h2>Stickers</h2><span></span></div>
+    <p class="lead" id="stickers-lead"></p>
+    <div class="stickers" id="stickers"></div>
+  </section>
+
   <section class="view" id="v-free" hidden>
     <div class="topbar"><button class="btn" data-go="songs">‹ Songs</button><h2>Just play</h2><span></span></div>
     <p class="lead">Play anything. The note you play shows below.</p>
@@ -452,12 +492,17 @@ details.unit .lesson { background: var(--bg); }
       <div class="row"><span>Back up progress<small>Saves every learner's progress to a file</small></span><button class="btn" id="export">Export</button></div>
       <div class="row"><span>Restore progress<small>Load a backup file or text</small></span><button class="btn" id="import-btn">Import</button><input type="file" id="import-file" accept=".json,application/json,text/plain" hidden></div>
       <div class="row"><span>Reset progress<small id="reset-sub">For the learner playing now</small></span><button class="btn" id="reset">Reset</button></div>
-      <p class="credit">Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0.</p>
+      <div class="row"><span>Daily goal<small id="goal-sub">Minutes of practice each day</small></span><select id="opt-goal" class="input voice-sel"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></div>
+      <p class="credit">Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0. Voice: Kokoro "Heart", Apache 2.0.</p>
+      <p class="credit">Version <span id="app-ver"></span></p>
     </div>
   </section>
 </main>
 
 <div class="keyboard" id="keyboard" aria-label="Piano keyboard"></div>
+<div class="update-bar" id="update-bar" hidden><span>A new version of PianoVibe is ready.</span><button class="btn" id="update-later">Later</button><button class="btn primary" id="update-go">Update</button></div>
+<div class="toast" id="toast" hidden></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <div class="modal" id="modal" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -588,6 +633,12 @@ const SONGS = [
   { level: "Hard", title: "Für Elise", combo: "Both hands' range, with D sharp and G sharp", str: "E5/0.5 D#5/0.5 | E5/0.5 D#5/0.5 E5/0.5 B4/0.5 D5/0.5 C5/0.5 | A4/1.5 C4/0.5 E4/0.5 A4/0.5 | B4/1.5 E4/0.5 G#4/0.5 B4/0.5 | C5/1.5 E4/0.5 E5/0.5 D#5/0.5 | E5/0.5 D#5/0.5 E5/0.5 B4/0.5 D5/0.5 C5/0.5 | A4/1.5 C4/0.5 E4/0.5 A4/0.5 | B4/1.5 E4/0.5 C5/0.5 B4/0.5 | A4/3", pos: false }
 ];
 
+// Rhythm steps: the song keeps time with a click on every beat, and beat counts show under the notes
+const rhythm = (title, str, text, type = "play", bpm = 72) => ({ type, title, text: text || "Play on the click. The music keeps going, so listen for the beat.", notes: tune(str), timed: true, bpm, metronome: true, counts: true });
+const SCALE_RH = "C4/1/1 D4/1/2 E4/1/3 F4/1/1 G4/1/2 A4/1/3 B4/1/4 C5/2/5 | B4/1/4 A4/1/3 G4/1/2 F4/1/1 E4/1/3 D4/1/2 C4/2/1";
+const SCALE_LH = "C3/1/5 D3/1/4 E3/1/3 F3/1/2 G3/1/1 A3/1/3 B3/1/2 C4/2/1 | B3/1/2 A3/1/3 G3/1/1 F3/1/2 E3/1/3 D3/1/4 C3/2/5";
+const CH = { C: "C3+E3+G3", F: "C3+F3+A3", G: "D3+G3+B3" }, CHF = { C: "5+3+1", F: "5+2+1", G: "5+2+1" };
+const MARY_CHORDS = `${CH.C}+E4/1/${CHF.C}+3 D4 C4 D4 | ${CH.C}+E4/1/${CHF.C}+3 E4 E4/2 | ${CH.G}+D4/1/${CHF.G}+2 D4 D4/2 | ${CH.C}+E4/1/${CHF.C}+3 G4 G4/2 | ${CH.C}+E4/1/${CHF.C}+3 D4 C4 D4 | ${CH.C}+E4/1/${CHF.C}+3 E4 E4 E4 | ${CH.G}+D4/1/${CHF.G}+2 D4 E4 D4 | ${CH.C}+C4/4/${CHF.C}+1`;
 const COURSE = [
   { title: "Getting started", desc: "How to sit, the keyboard and finger numbers", lessons: [
     { id: "meet", title: "Meet the piano", sub: "The black-key pattern, C and Middle C", steps: [
@@ -633,6 +684,37 @@ const COURSE = [
     { id: "jingle", title: "Jingle Bells", sub: "The chorus", steps: [
       talk("Jingle Bells", "The chorus repeats E three times, then jumps around. Watch for the jump from E up to G and back down to C."),
       ...song("Jingle Bells", "E4 E4 E4/2 | E4 E4 E4/2 | E4 G4 C4/1.5 D4/0.5 E4/4 | F4 F4 F4/1.5 F4/0.5 F4 E4 E4 E4/0.5 E4/0.5 | E4 D4 D4 E4 D4/2 G4/2")
+    ] }
+  ] },
+  { title: "Rhythm", desc: "How long to hold each note", lessons: [
+    { id: "r-quarter", title: "The beat", sub: "Quarter notes: one beat each", steps: [
+      talk("Feel the beat", "Music has a steady beat, like a heartbeat. You'll hear a click on every beat. Count along: one, two, three, four."),
+      talk("Quarter notes", "A quarter note is a filled-in note with a stem. It lasts one beat. Play it on the click, then let go.", [60]),
+      rhythm("Listen: quarter notes", "C4 C4 C4 C4 | C4 C4 C4 C4", "Listen to the clicks. Each note lasts one beat.", "listen"),
+      rhythm("Play: quarter notes", "C4 C4 C4 C4 | C4 C4 C4 C4", "Play Middle C on every click."),
+      rhythm("Play: C, D and E", "C4 D4 C4 D4 | E4 E4 E4 E4", "Now with C, D and E. One beat each.")
+    ] },
+    { id: "r-half", title: "Half notes", sub: "Hold for two beats", steps: [
+      talk("Half notes", "A half note is hollow with a stem. It lasts two beats. Play it on one, then hold it while you count two.", [60]),
+      rhythm("Listen: half notes", "C4/2 C4/2 | C4 C4 C4/2", "Listen. The hollow notes ring for two beats.", "listen"),
+      rhythm("Play: half notes", "C4/2 C4/2 | C4 C4 C4/2", "Play on the click, and hold the half notes for two beats."),
+      rhythm("Play: mixing", "E4/2 D4/2 | C4 D4 E4/2 | E4 D4 C4 D4 | C4/2 C4/2", "Quarter notes and half notes together.")
+    ] },
+    { id: "r-whole", title: "Whole notes", sub: "Hold for four beats", steps: [
+      talk("Whole notes", "A whole note is hollow with no stem. It lasts four beats. Play it, then hold it while you count one, two, three, four.", [60, 64, 67]),
+      rhythm("Listen: whole notes", "C4/4 | E4/4 | G4/4 | C4/4", "Listen. Each note rings for four beats.", "listen"),
+      rhythm("Play: whole notes", "C4/4 | E4/4 | G4/4 | C4/4", "Play each note once and hold it for four clicks."),
+      rhythm("Play: all three", "C4 D4 E4/2 | G4/4 | E4 D4 C4/2 | C4/4", "Quarter, half and whole notes together.")
+    ] },
+    { id: "r-eighth", title: "Eighth notes", sub: "Two notes in one beat", steps: [
+      talk("Eighth notes", "Eighth notes come in pairs. Each one lasts half a beat, so two fit in one click. Count one and, two and.", [60]),
+      rhythm("Listen: eighth notes", "C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 | C4 C4 C4/2", "Listen. Two quick notes fit in each click.", "listen", 60),
+      rhythm("Play: eighth notes", "C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 C4/0.5 | C4 C4 C4/2", "Play two quick notes on each click.", "play", 60)
+    ] },
+    { id: "r-song", title: "Rhythm song", sub: "Hot Cross Buns, in time", steps: [
+      talk("Put it together", "Hot Cross Buns uses quarter notes, half notes and eighth notes. Keep playing with the click."),
+      rhythm("Listen: Hot Cross Buns in time", BUNS, "Listen to the rhythm of the song.", "listen", 66),
+      rhythm("Play: Hot Cross Buns in time", BUNS, "Play along with the click.", "play", 66)
     ] }
   ] },
   { title: "Right hand: A B C", desc: "Three more notes to finish the right-hand octave", lessons: [
@@ -705,6 +787,33 @@ const COURSE = [
     { id: "both-ode", title: "Ode to Joy, both hands", sub: "Beethoven with a bass line", steps: [
       talk("Ode to Joy with both hands", "Same melody as before. Your left hand adds Low C or G at the start of each phrase."),
       ...song("Ode to Joy, both hands", "C3+E4 E4 F4 G4 | G3+G4 F4 E4 D4 | C3+C4 C4 D4 E4 | G3+E4/1.5 D4/0.5 D4/2 | C3+E4 E4 F4 G4 | G3+G4 F4 E4 D4 | C3+C4 C4 D4 E4 | G3+D4/1.5 C4/0.5 C3+C4/2")
+    ] }
+  ] },
+  { title: "Scales and chords", desc: "Thumb-under scales and left-hand chords", lessons: [
+    { id: "scale-rh", title: "C major scale", sub: "Right hand, thumb under", steps: [
+      talk("A scale", "A scale climbs eight notes in a row. The C major scale uses every white key from Middle C up to High C.", WH(60, 72)),
+      talk("Thumb under", "You have five fingers but eight notes. Play C, D and E with fingers 1, 2 and 3. Then tuck your thumb under to play F, and carry on with 2, 3, 4 and 5 up to High C. Coming down, cross finger 3 over your thumb at E."),
+      { type: "listen", title: "Listen: C major scale", text: "Listen to the scale going up and coming back down.", notes: tune(SCALE_RH) },
+      { type: "play", title: "Play: C major scale", text: "Watch the finger numbers, especially the thumb on F.", notes: tune(SCALE_RH) }
+    ] },
+    { id: "scale-lh", title: "C major scale, left hand", sub: "Finger 3 crosses over", steps: [
+      talk("Left-hand scale", "Start with finger 5 on Low C and walk up to your thumb on G. Then cross finger 3 over your thumb to A, and finish with 2 and 1 up to Middle C.", WH(48, 60)),
+      { type: "listen", title: "Listen: left-hand scale", text: "Listen to the scale going up and coming back down.", notes: tune(SCALE_LH) },
+      { type: "play", title: "Play: left-hand scale", text: "Watch the finger numbers, especially finger 3 crossing over.", notes: tune(SCALE_LH) }
+    ] },
+    { id: "chord-c", title: "The C chord", sub: "Three notes together", steps: [
+      talk("What is a chord?", "A chord is three or more notes played at the same time. Chords make the music sound full.", [48, 52, 55]),
+      talk("The C chord", "Put your left hand in C position. Press fingers 5, 3 and 1 together: Low C, E and G. That's the C chord.", [48, 52, 55]),
+      { type: "play", title: "Play the C chord", text: "Press all three yellow keys at the same time.", notes: tune(`${CH.C}/2/${CHF.C} ${CH.C}/2/${CHF.C} ${CH.C}/2/${CHF.C} ${CH.C}/4/${CHF.C}`) }
+    ] },
+    { id: "chord-fg", title: "F and G chords", sub: "Three chords for many songs", steps: [
+      talk("The F chord", "Keep finger 5 on C. Move finger 2 to F and your thumb to A. That's the F chord.", [48, 53, 57]),
+      talk("The G chord", "For the G chord, put finger 5 on D, finger 2 on G and your thumb on B.", [50, 55, 59]),
+      { type: "play", title: "Play: C, F and G", text: "Change chords with each yellow group. Take your time.", notes: tune(`${CH.C}/2/${CHF.C} ${CH.F}/2/${CHF.F} ${CH.C}/2/${CHF.C} ${CH.G}/2/${CHF.G} ${CH.C}/4/${CHF.C}`) }
+    ] },
+    { id: "chord-song", title: "Chords and melody", sub: "Mary with left-hand chords", steps: [
+      talk("Chords under a tune", "Your right hand plays Mary Had a Little Lamb. At the start of each bar, your left hand plays a chord with it."),
+      ...song("Mary Had a Little Lamb, with chords", MARY_CHORDS)
     ] }
   ] },
   { title: "Black keys", desc: "Sharps and flats, then the final challenge", lessons: [
@@ -790,7 +899,12 @@ function logPractice() {
   if (!saved.id) return;
   const k = dayKey(), day = saved.days[k] || (saved.days[k] = { steps: 0, secs: 0 });
   day.steps++;
+  const before = day.secs, goal = (saved.opts.goal || 10) * 60;
   const now = Date.now(); if (lastActive) day.secs += Math.min(120, Math.round((now - lastActive) / 1000)); lastActive = now;
+  if (before < goal && day.secs >= goal) {
+    (saved.goalDays || (saved.goalDays = {}))[k] = 1;
+    setTimeout(() => { toast("🎯 Daily goal reached!"); celebrate(); speak("Daily goal reached!"); checkBadges(); }, 600);
+  }
   store();
 }
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1234,11 +1348,11 @@ function listInputs(access) {
 })();
 
 // ---------- Views ----------
-const VIEWS = ["setup", "who", "home", "learn", "intro", "lesson", "songs", "free", "settings"];
+const VIEWS = ["setup", "who", "home", "learn", "intro", "lesson", "songs", "free", "settings", "games", "stickers"];
 let prevView = "home";
 function hideAll() { for (const id of VIEWS) $("v-" + id).hidden = true; }
 function show(v) {
-  if (["home", "learn", "intro", "songs"].includes(v) && !saved.id) v = "who";
+  if (["home", "learn", "intro", "songs", "games", "stickers"].includes(v) && !saved.id) v = "who";
   if (v !== "setup") startFlow = false;
   if (v === "settings" && view !== "settings" && view !== "lesson") prevView = view;
   if (lesson) { stopDemo(); stopTimed(); hush(); lesson = null; clearKeys(); }
@@ -1254,6 +1368,8 @@ function show(v) {
   if (v === "learn") renderCourse();
   if (v === "songs") renderSongs();
   if (v === "settings") renderSettings();
+  if (v === "games") renderGames();
+  if (v === "stickers") renderStickers();
   updateCheck();
   applySound();
   $("main").scrollTop = 0;
@@ -1338,8 +1454,12 @@ $("chip").addEventListener("click", () => {
 });
 $("opt-voicerate").addEventListener("change", e => { saved.opts.voiceRate = +e.target.value; store(); });
 $("voice-test").addEventListener("click", () => speak(VOICE_TEST, true));
+$("opt-goal").addEventListener("change", e => { saved.opts.goal = +e.target.value; store(); });
 function renderSettings() {
   renderVoiceOptions();
+  $("opt-goal").value = String(saved.opts.goal || 10);
+  $("goal-sub").textContent = saved.name ? `Minutes of practice each day for ${saved.name}` : "Minutes of practice each day";
+  $("app-ver").textContent = APP_VERSION;
   const m = setupMethod();
   $("set-piano").textContent = midiState === "connected" ? lastCheckText + "."
     : mic.on ? "Listening to your piano through the microphone."
@@ -1353,7 +1473,7 @@ $("set-mictest").addEventListener("click", () => openSetup("mic", true));
 
 // ---------- Home ----------
 const starText = n => "★".repeat(n) + `<span class="off">${"★".repeat(3 - n)}</span>`;
-const unlocked = i => i === 0 || !!saved.done[LESSONS[i - 1].id];
+const unlocked = i => i === 0 || !!saved.done[LESSONS[i].id] || !!saved.done[LESSONS[i - 1].id];
 let continueAction = () => {};
 function renderHome() {
   $("me-av").innerHTML = `<span class="av" style="background:${esc(saved.color)};width:52px;height:52px">${esc((saved.name || "?").trim().charAt(0).toUpperCase())}</span>`;
@@ -1378,7 +1498,19 @@ function renderHome() {
   const done = LESSONS.filter(l => saved.done[l.id]).length;
   $("tile-lessons-sub").textContent = `${done} of ${LESSONS.length} done`;
   $("tile-songs-sub").textContent = `${SONGS.length} songs`;
+  const goal = saved.opts.goal || 10, td = saved.days[dayKey()], mins = td ? Math.floor(td.secs / 60) : 0, met = mins >= goal;
+  $("goal-text").textContent = met ? `Daily goal reached: ${mins} minutes today` : `Today: ${mins} of ${goal} minutes`;
+  $("goal-note").textContent = met ? "🎯" : "";
+  $("goal-bar").style.width = Math.min(100, mins / goal * 100) + "%";
+  $("goal").classList.toggle("done", met);
+  const warmed = saved.lastWarmup === dayKey();
+  $("tile-warmup-sub").textContent = warmed ? "Done today ✓ Tap to do another" : "3 minutes on your trickiest notes";
+  $("tile-warmup").classList.toggle("done", warmed);
+  $("tile-stickers-sub").textContent = `${Object.keys(saved.badges || {}).length} of ${BADGES.length} collected`;
 }
+$("tile-warmup").addEventListener("click", () => startLesson(-1, 0, buildWarmup()));
+$("tile-games").addEventListener("click", () => show("games"));
+$("tile-stickers").addEventListener("click", () => show("stickers"));
 $("tile-continue").addEventListener("click", () => continueAction());
 $("tile-lessons").addEventListener("click", () => show("learn"));
 $("tile-songs").addEventListener("click", () => show("songs"));
@@ -1403,7 +1535,7 @@ function renderCourse() {
 
 // ---------- One lesson per page ----------
 let lesson = null, li = 0, si = 0, st = {}, demoing = false, demoTimers = [], scores = [];
-const KIND = { talk: ["Learn", ""], find: ["Find", "find"], meet: ["New note", "find"], listen: ["Listen", "listen"], play: ["Play", "play"], drill: ["Practice", "play"], name: ["Quiz", "listen"] };
+const KIND = { talk: ["Learn", ""], find: ["Find", "find"], meet: ["New note", "find"], listen: ["Listen", "listen"], play: ["Play", "play"], drill: ["Practice", "play"], name: ["Quiz", "listen"], speed: ["Game", "listen"], ear: ["Game", "listen"] };
 function lessonRange(l) {
   let lo = 127, hi = 0;
   const add = m => { lo = Math.min(lo, m); hi = Math.max(hi, m); };
@@ -1468,7 +1600,7 @@ function startLesson(i, step = 0, custom = null) {
   applySound();
   renderStep();
 }
-function closeLesson() { show(lesson && lesson.free ? "songs" : "learn"); }
+function closeLesson() { show(!lesson ? "learn" : lesson.game ? "games" : lesson.warmup ? "home" : lesson.free ? "songs" : "learn"); }
 $("exit").addEventListener("click", closeLesson);
 
 // Random practice order: every note at least once, never the same note three times running
@@ -1521,6 +1653,7 @@ function actions(list) {
 const counter = () => { const s = lesson.steps[si]; return `Note ${Math.min(st.i + 1, st.items.length)} of ${st.items.length}`; };
 function renderStep() {
   stopDemo(); stopTimed();
+  if (st) { clearInterval(st.timer); clearTimeout(st.earT); }
   const s = lesson.steps[si];
   st = { i: 0, wrong: 0, miss: 0, count: 0, done: false, items: itemsFor(s), seg: -1 };
   if (saved.id && !lesson.free) { saved.resume = { lesson: lesson.id, step: si, at: Date.now() }; store(); }
@@ -1548,15 +1681,16 @@ function renderStep() {
     setFeedback("0 of 3", "info");
     actions([{ label: "Hear it", fn: () => demo(st.items) }, { label: "Skip", cls: "grow", fn: nextStep }]);
   } else if (s.type === "listen") {
-    actions([{ label: "Play again", fn: () => demo(s.notes, s.backing) }, { label: "Next", cls: "primary grow", id: "next-btn", fn: nextStep }]);
-    demoTimers.push(setTimeout(() => demo(s.notes, s.backing), 600));
-  } else if (s.type === "play" && saved.opts.timed) {
+    const lb = s.bpm ? 60 / s.bpm : 0;
+    actions([{ label: "Play again", fn: () => demo(s.notes, s.backing, lb, s.metronome) }, { label: "Next", cls: "primary grow", id: "next-btn", fn: nextStep }]);
+    demoTimers.push(setTimeout(() => demo(s.notes, s.backing, lb, s.metronome), 600));
+  } else if (s.type === "play" && (saved.opts.timed || s.timed)) {
     st.timed = true;
     $("step-text").textContent = shortText(s);
     $("step-full").textContent = "Play along in time with the music. The song keeps going, so try to play each note right on its beat."; $("step-more").hidden = false;
-    $("step-tip").textContent = `Play each note when its turn comes. The song keeps moving at ${saved.opts.bpm} beats a minute.`;
+    if (s.timed) { $("step-text").textContent = shortText(s); $("step-full").textContent = s.text; }
     setFeedback("Press Start, then listen for the count-in: 1, 2, 3, 4.", "info");
-    actions([{ label: "Hear it", fn: () => demo(s.notes, s.backing, 60 / saved.opts.bpm) }, { label: "Start", cls: "primary grow", fn: startTimed }]);
+    actions([{ label: "Hear it", fn: () => demo(s.notes, s.backing, 60 / (s.bpm || saved.opts.bpm), s.metronome) }, { label: "Start", cls: "primary grow", fn: startTimed }]);
   } else if (s.type === "play" || s.type === "drill") {
     $("step-tip").textContent = s.type === "drill" ? (s.hints ? "Notes turn green as you play them." : "Look at the yellow note on the staff.") : "Notes turn green as you play them. Wrong keys flash red.";
     if (s.type === "drill") setFeedback(counter(), "info");
@@ -1564,6 +1698,13 @@ function renderStep() {
   } else if (s.type === "name") {
     setFeedback(counter(), "info");
     renderLetters();
+  } else if (s.type === "speed") {
+    setFeedback(`Best: ${(saved.games || {})[s.gameId] || 0}. Press Start when you're ready.`, "info");
+    actions([{ label: "Start", cls: "primary grow", fn: startSpeed }]);
+  } else if (s.type === "ear") {
+    $("staff").toggleAttribute("hidden", true);
+    setFeedback(`Best: ${(saved.games || {})[s.gameId] || 0} of ${s.count}. Press Start, then listen.`, "info");
+    actions([{ label: "Start", cls: "primary grow", fn: () => { startEar(); actions([{ label: "Hear it again", fn: () => playEarNote(0) }]); } }]);
   }
   renderModebar(s);
   drawStaff(); markKeys();
@@ -1575,7 +1716,10 @@ function shortText(s) {
   if (s.type === "find") return s.note != null ? `Play ${noteTitle(s.note)}, the yellow key.` : "Play any C.";
   if (s.type === "drill") return s.hints ? "Play each yellow key." : "Read the staff and play each note.";
   if (s.type === "listen") return "Listen first and watch the keys.";
+  if (s.type === "play" && s.timed) return "Play on the click and hold each note for its beats.";
   if (s.type === "play") return saved.opts.timed ? "Play along in time with the music." : "Your turn: play each yellow key.";
+  if (s.type === "speed") return "Name as many notes as you can in 60 seconds.";
+  if (s.type === "ear") return "Listen, then play the same note.";
   if (s.type === "name") return "Tap the letter name of the yellow note.";
   const m = s.text.match(/^.*?[.!?](\s|$)/);
   return m ? m[0].trim() : s.text;
@@ -1604,7 +1748,9 @@ function allSpeech() {
   [...LESSONS.flatMap(l => l.steps), ...SONGS.flatMap(g => song(g.title, g.str, g.pos))].forEach(s => add(s.title + ". " + s.text));
   PRAISE.forEach(add);
   for (let m = 48; m <= 84; m++) { add(`You know ${noteTitle(m)}.`); add(`That's ${noteTitle(m)}.`); add(`That's ${letterOf(m)}.`); }
-  ["Excellent!", "Nicely done!", "You made it to the end!", "Excellent timing!", "Lesson complete!", "Song complete!", VOICE_TEST].forEach(add);
+  ["Excellent!", "Nicely done!", "You made it to the end!", "Excellent timing!", "Lesson complete!", "Song complete!", VOICE_TEST,
+   "You earned a new sticker!", "Daily goal reached!", "Time's up!", "Warm-up complete!", "Not quite. Listen again."].forEach(add);
+  [...buildWarmup().steps, ...GAMES.map(gameStep)].forEach(s => add(s.title + ". " + s.text));
   return [...out];
 }
 function finishStep() {
@@ -1622,6 +1768,11 @@ function finishStep() {
   setFeedback(`${msg} ${acc}% correct.`, "good"); speak(msg);
   actions([{ label: "Try again", fn: () => { scores.pop(); renderStep(); } }, { label: "Next", cls: "primary grow", fn: nextStep }]);
 }
+function noteStat(m, good) {
+  if (!saved.id || m == null) return;
+  const n = saved.notes || (saved.notes = {}), x = n[m] || (n[m] = { ok: 0, miss: 0 });
+  good ? x.ok++ : x.miss++;
+}
 function wrongHint(m, want) {
   if (m % 12 === want % 12) return [`That's ${said(letterOf(m))}, but a different one. Look for the ${noteTitle(want)} near your hand.`, "info"];
   return [`That was ${said(letterOf(m))}. ${showHints(lesson.steps[si]) ? `Play ${noteTitle(want)}, the yellow key.` : "Look at the staff again."}`, "bad"];
@@ -1629,9 +1780,10 @@ function wrongHint(m, want) {
 
 function onPlayed(m) {
   const s = lesson.steps[si];
-  if (st.done || s.type === "name" || s.type === "talk" || s.type === "listen") return;
+  if (st.done || s.type === "name" || s.type === "talk" || s.type === "listen" || demoing && s.type !== "ear") return;
   if (s.type === "find") {
     const right = s.note != null ? m === s.note : m % 12 === s.pc;
+    if (s.note != null) noteStat(s.note, right);
     if (right) {
       st.done = true; flash(m, "ok");
       const msg = praise() + " That's " + (s.note != null ? noteTitle(m) : letterOf(m)) + ".";
@@ -1642,6 +1794,7 @@ function onPlayed(m) {
       setFeedback(...(s.note != null ? wrongHint(m, s.note) : [`That's ${said(letterOf(m))}. Try the white key just left of two black keys.`, "bad"]));
     }
   } else if (s.type === "meet") {
+    noteStat(s.note, m === s.note);
     if (m === s.note) {
       st.count++; flash(m, "ok");
       if (st.count >= 3) {
@@ -1651,6 +1804,12 @@ function onPlayed(m) {
         setTimeout(() => { if (lesson && lesson.steps[si] === s) nextStep(); }, 1300);
       } else setFeedback(`${st.count} of 3. Again!`, "good");
     } else { flash(m, "bad"); setFeedback(...wrongHint(m, s.note)); }
+  } else if (s.type === "speed") {
+    if (!st.running) return;
+    const want = st.items[st.i].ms[0];
+    speedAnswer(letterOf(m) === letterOf(want), m);
+  } else if (s.type === "ear") {
+    earHeard(m);
   } else if (s.type === "play" && st.timed) {
     timedHit(m);
   } else if (s.type === "play" || s.type === "drill") {
@@ -1658,7 +1817,7 @@ function onPlayed(m) {
     if (want.ms.includes(m)) {
       const micTop = lastSrc === "mic" && m === Math.max(...want.ms);
       if (!micTop && !want.ms.every(x => held[x])) { flash(m, "ok"); setFeedback("Good! Now press the other yellow key at the same time.", "info"); return; }
-      want.ms.forEach(x => flash(x, "ok"));
+      want.ms.forEach(x => { flash(x, "ok"); noteStat(x, true); });
       if (s.backing) {
         const beat = st.items.slice(0, st.i).reduce((a, n) => a + n.d, 0);
         const seg = s.backing.findIndex(g => beat >= g.at && beat < g.at + g.len);
@@ -1670,6 +1829,7 @@ function onPlayed(m) {
     } else {
       st.wrong++; st.miss++; flash(m, "bad");
       const target = want.ms.find(x => !held[x]) ?? want.ms[0];
+      noteStat(target, false);
       const [t, c] = wrongHint(m, target);
       setFeedback(s.type === "drill" && !s.hints && st.miss === 2 ? `That was ${said(letterOf(m))}. Here's a hint: it's the yellow key.` : t, c);
     }
@@ -1678,8 +1838,10 @@ function onPlayed(m) {
 }
 function answer(L, btn) {
   const s = lesson.steps[si];
+  if (s.type === "speed") { if (st.running) { const ok = letterOf(st.items[st.i].ms[0]) === L; btn.classList.add(ok ? "good" : "bad"); setTimeout(() => btn.classList.remove("good", "bad"), 250); speedAnswer(ok); } return; }
   if (st.done || s.type !== "name") return;
   const want = st.items[st.i].ms[0];
+  noteStat(want, letterOf(want) === L);
   if (letterOf(want) === L) {
     btn.classList.add("good"); setTimeout(() => btn.classList.remove("good"), 300);
     tone(want, 0.8);
@@ -1694,10 +1856,11 @@ function answer(L, btn) {
   }
 }
 
-function demo(items, backing, beatLen) {
+function demo(items, backing, beatLen, metronome) {
   stopDemo(); hush(); audio();
   demoing = true; clearKeys();
   const beat = beatLen || 0.55; let t = 0;
+  if (metronome && ac) { const total = items.reduce((a, n) => a + n.d, 0), t0 = ac.currentTime + 0.05; for (let k = 0; k < total; k++) click(t0 + k * beat, k % 4 === 0); }
   if (backing && ac) { stopBacking(0.2); playBacking(backing, ac.currentTime + 0.08, beat); st.seg = -1; }
   items.forEach((n, i) => {
     demoTimers.push(setTimeout(() => {
@@ -1720,7 +1883,21 @@ function stopDemo() {
 function finishLesson() {
   if (lesson.free) {
     const stars = scores.length ? Math.min(...scores) : 3;
-    logPractice(); $("progress").style.width = "100%"; speak("Song complete!");
+    logPractice(); $("progress").style.width = "100%";
+    if (stars === 3) celebrate();
+    if (lesson.game) {
+      const L = lesson; checkBadges();
+      return modal("Game over", `${L.title}: ${"★".repeat(stars)}${"☆".repeat(3 - stars)}.`, [
+        { label: "Games", fn: () => show("games") },
+        { label: "Play again", cls: "primary", fn: () => startGame(gameIdx) }
+      ]);
+    }
+    if (lesson.warmup) {
+      saved.warmups = (saved.warmups || 0) + 1; saved.lastWarmup = dayKey(); store();
+      speak("Warm-up complete!"); checkBadges();
+      return modal("Warm-up complete", `Nice work! ${"★".repeat(stars)}${"☆".repeat(3 - stars)}. Your warm-up changes as you improve.`, [{ label: "Home", cls: "primary", fn: () => show("home") }]);
+    }
+    speak("Song complete!"); checkBadges({ song: true });
     return modal("Song complete", `${lesson.title}: ${"★".repeat(stars)}${"☆".repeat(3 - stars)}.`, [
       { label: "Song list", fn: () => show("songs") },
       { label: "Play again", cls: "primary", fn: () => startSong(songIdx) }
@@ -1731,6 +1908,8 @@ function finishLesson() {
   saved.done[lesson.id] = { stars: Math.max(stars, prev ? prev.stars : 0), attempts: (prev && prev.attempts || 0) + 1, last: Date.now() };
   saved.resume = null; logPractice();
   store();
+  if (stars === 3) celebrate();
+  setTimeout(() => checkBadges({ stars }), 900);
   const hasNext = li + 1 < LESSONS.length;
   $("progress").style.width = "100%";
   const title = lesson.title;
@@ -1781,8 +1960,8 @@ function drawStaff(playingIdx) {
   const fit = Math.max(1, Math.floor((W - left - 16) / spacing));
   const cur = playingIdx != null ? playingIdx : (["play", "drill", "name"].includes(s.type) ? st.i : 0);
   const start = items.length <= fit ? 0 : Math.max(0, Math.min(Math.max(cur, 0) - 2, items.length - fit));
-  const hideNames = !saved.opts.names || s.type === "name" || (s.type === "drill" && !s.hints);
-  const hideFingers = s.type === "name" || (s.type === "drill" && !s.hints && st.miss < 2);
+  const hideNames = !s.counts && (!saved.opts.names || s.type === "name" || s.type === "speed" || (s.type === "drill" && !s.hints));
+  const hideFingers = s.type === "name" || s.type === "speed" || (s.type === "drill" && !s.hints && st.miss < 2);
   items.slice(start, start + fit).forEach((n, j) => {
     const i = start + j;
     const x = items.length === 1 ? left + (W - left) / 2 : left + j * spacing + spacing / 2;
@@ -1807,7 +1986,8 @@ function drawStaff(playingIdx) {
         svg.appendChild(el("text", { x: x + (n.ms.length > 1 && sf === "b" && clef !== "grand" ? 12 : 0), y: fy, "text-anchor": "middle", "font-size": 12, fill: now ? "#fde047" : "#94a3b8" }, n.fs[k]));
       }
     });
-    if (!hideNames) svg.appendChild(el("text", { x, y: H - 6, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: col }, n.ms.map(m => letterOf(m)).join("+")));
+    const label = s.counts ? ({ 0.5: "½", 1: "1", 1.5: "1½", 2: "2", 3: "3", 4: "4" }[n.d] || String(n.d)) : n.ms.map(m => letterOf(m)).join("+");
+    if (!hideNames) svg.appendChild(el("text", { x, y: H - 6, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: col }, label));
   });
   if (start > 0) svg.appendChild(el("text", { x: left - 6, y: 16, fill: "#94a3b8", "font-size": 12 }, "…"));
 }
@@ -1959,7 +2139,7 @@ let timedRAF = null;
 const MIC_LAG = 0.09; // the microphone hears a note a little after it's played
 function renderModebar(s) {
   const bar = $("modebar");
-  bar.hidden = s.type !== "play";
+  bar.hidden = s.type !== "play" || !!s.timed;
   if (bar.hidden) return;
   bar.innerHTML = `<div class="seg" role="group" aria-label="Play mode"><button data-m="wait" class="${saved.opts.timed ? "" : "on"}">Wait for me</button><button data-m="timed" class="${saved.opts.timed ? "on" : ""}">Play in time</button></div>` +
     (saved.opts.timed ? `<div class="seg" role="group" aria-label="Speed">${TEMPOS.map(([n, b]) => `<button data-t="${b}" class="${saved.opts.bpm === b ? "on" : ""}">${n}</button>`).join("")}</div>` : "");
@@ -1970,12 +2150,13 @@ function click(t, accent) { pluck(pianoBus, accent ? 96 : 91, t, accent ? 0.3 : 
 function startTimed() {
   const s = lesson.steps[si]; if (!audio()) return;
   stopDemo(); hush(); stopTimed();
-  const beat = 60 / saved.opts.bpm, start = ac.currentTime + 0.35, t0 = start + 4 * beat;
+  const beat = 60 / (s.bpm || saved.opts.bpm), start = ac.currentTime + 0.35, t0 = start + 4 * beat;
   Object.assign(st, { i: 0, wrong: 0, done: false, running: true, timed: true, t0, beat, times: [], res: [], perfect: 0, good: 0, miss: 0, early: 0, late: 0 });
   let b = 0; st.items.forEach(n => { st.times.push(t0 + b * beat); b += n.d; });
   for (let k = 0; k < 4; k++) click(start + k * beat, k === 0);
   appSoundUntil = Math.max(appSoundUntil, performance.now() + (4 * beat + 0.4) * 1000);
   if (s.backing) playBacking(s.backing, t0, beat);
+  if (s.metronome) { const total = st.items.reduce((a, n) => a + n.d, 0); for (let k = 0; k < total; k++) click(t0 + k * beat, k % 4 === 0); }
   $("modebar").hidden = true;
   actions([{ label: "Stop", fn: renderStep }]);
   let shown = -1;
@@ -2009,7 +2190,7 @@ function timedHit(m) {
   const now = ac.currentTime - (lastSrc === "mic" ? MIC_LAG : 0);
   const want = st.items[st.i], d = now - st.times[st.i];
   const right = want.ms.includes(m) && (want.ms.every(x => held[x]) || lastSrc === "mic" && m === Math.max(...want.ms) || want.ms.length > 1 && m === Math.max(...want.ms));
-  if (right && d >= -0.3) { want.ms.forEach(x => flash(x, "ok")); judge(d); }
+  if (right && d >= -0.3) { want.ms.forEach(x => { flash(x, "ok"); noteStat(x, true); }); judge(d); }
   else if (want.ms.includes(m)) flash(m, "ok");
   else { st.wrong++; flash(m, "bad"); setFeedback(`That was ${said(letterOf(m))}. Keep going!`, "bad"); }
   drawStaff(); markKeys();
@@ -2028,6 +2209,7 @@ function finishTimed() {
   const tip = st.miss > n / 3 ? "Try the Slow speed, or practise with Wait for me first." : st.early > st.late * 2 && st.early > 1 ? "You tend to play a little early. Listen to the backing and wait for the beat." : st.late > st.early * 2 && st.late > 1 ? "You tend to play a little late. Look ahead to the next note." : stars === 3 ? "Ready for a faster speed?" : "";
   const msg = stars === 3 ? "Excellent timing!" : stars === 2 ? "Nicely done!" : "You made it to the end!";
   setFeedback(`${msg} ${acc}%. Perfect ${st.perfect}, good ${st.good}, missed ${st.miss}. ${tip}`, "good"); speak(msg);
+  if (acc === 100) checkBadges({ perfectTime: true });
   drawStaff(); markKeys();
   actions([{ label: "Try again", fn: () => { scores.pop(); renderStep(); } }, { label: "Next", cls: "primary grow", fn: nextStep }]);
 }
@@ -2235,6 +2417,200 @@ $("mic-skip").addEventListener("click", () => { endMicTest(false); if (view === 
 // Turn listening back on at the first tap if it was on last time
 document.addEventListener("pointerdown", function again() { document.removeEventListener("pointerdown", again); try { if (localStorage.getItem(MIC_PREF) && micAllowed()) startMic(); } catch (e) {} }, { once: true });
 
+
+// ---------- Daily warm-up: the notes this learner finds trickiest ----------
+function buildWarmup() {
+  const stats = saved.notes || {}, learned = new Set();
+  LESSONS.forEach(l => { if (saved.done[l.id]) l.steps.forEach(s => { (s.pool || []).forEach(m => learned.add(m)); if (s.note != null) learned.add(s.note); }); });
+  let cands = [...learned].filter(m => m >= 48 && m <= 72);
+  if (cands.length < 3) cands = [...new Set([...cands, 60, 62, 64])];
+  const rate = m => { const x = stats[m] || { ok: 0, miss: 0 }; return (x.miss + 1) / (x.ok + x.miss + 2); };
+  const weak = cands.sort((a, b) => rate(b) - rate(a) || a - b).slice(0, 5).sort((a, b) => a - b);
+  const whites = weak.filter(m => !letterOf(m).includes("#"));
+  const steps = [
+    talk("Your daily warm-up", "Three minutes of practice with the notes you find trickiest. Let's go!", weak),
+    drill(weak, { count: 10, nofingers: true, title: "Warm-up: play the yellow keys", text: "Play each yellow key." }),
+    drill(weak, { hints: false, count: 8, nofingers: true, title: "Warm-up: read the staff", text: "Read each note on the staff and play it." })
+  ];
+  if (whites.length >= 2) steps.push(quiz(whites, { count: 6, title: "Warm-up: name the notes" }));
+  return { id: "warmup", free: true, warmup: true, title: "Daily warm-up", steps };
+}
+
+// ---------- Games ----------
+const GAMES = [
+  { id: "read-treble", kind: "speed", group: "read", title: "Speed notes: right hand", sub: "Notes from Middle C to High C", pool: WH(60, 72), clef: "treble" },
+  { id: "read-bass", kind: "speed", group: "read", title: "Speed notes: left hand", sub: "Notes from Low C to Middle C", pool: WH(48, 60), clef: "bass" },
+  { id: "read-both", kind: "speed", group: "read", title: "Speed notes: both hands", sub: "Notes from Low C to High C", pool: WH(48, 72) },
+  { id: "ear-easy", kind: "ear", group: "ear", title: "Copy the note: easy", sub: "C or G", pool: [60, 67] },
+  { id: "ear-medium", kind: "ear", group: "ear", title: "Copy the note: medium", sub: "C, D or E", pool: [60, 62, 64] },
+  { id: "ear-hard", kind: "ear", group: "ear", title: "Copy the note: hard", sub: "C, D, E, F or G", pool: [60, 62, 64, 65, 67] }
+];
+const gameStep = g => g.kind === "speed"
+  ? { type: "speed", title: g.title, text: "Name as many notes as you can in 60 seconds. Tap the letter, or play the note on your piano.", pool: g.pool, clef: g.clef, count: 40, seconds: 60, gameId: g.id }
+  : { type: "ear", title: g.title, text: "Listen to the note, then play the same note. Press Hear it again if you need to.", pool: g.pool, count: 10, gameId: g.id };
+function renderGames() {
+  const best = saved.games || {};
+  const row = (g, i) => `<button class="lesson" data-game="${i}"><span class="num">${g.kind === "speed" ? "⚡" : "👂"}</span><span class="t">${g.title}<small>${g.sub}</small></span>${best[g.id] ? `<span class="song-best">best ${best[g.id]}${g.kind === "ear" ? "/10" : ""}</span>` : ""}</button>`;
+  $("games").innerHTML = `<div class="game-group"><h3>Speed notes</h3><p>Read notes on the staff as fast as you can in 60 seconds.</p><div class="lessons">${GAMES.map((g, i) => g.group === "read" ? row(g, i) : "").join("")}</div></div>`
+    + `<div class="game-group"><h3>Copy the note</h3><p>Ear training: listen to a note, then find it on the piano.</p><div class="lessons">${GAMES.map((g, i) => g.group === "ear" ? row(g, i) : "").join("")}</div></div>`;
+  $("games").querySelectorAll("[data-game]").forEach(b => b.addEventListener("click", () => startGame(+b.dataset.game)));
+}
+let gameIdx = 0;
+function startGame(i) { gameIdx = i; const g = GAMES[i]; startLesson(-1, 0, { id: "game-" + g.id, free: true, game: true, title: g.title, steps: [gameStep(g)] }); }
+const secsLeft = () => Math.max(0, Math.ceil((st.end - Date.now()) / 1000));
+function startSpeed() {
+  const s = lesson.steps[si];
+  Object.assign(st, { i: 0, score: 0, wrong: 0, running: true, done: false, end: Date.now() + (s.seconds || 60) * 1000 });
+  renderLetters(); drawStaff();
+  setFeedback(`${secsLeft()}s · Score 0`, "info");
+  clearInterval(st.timer);
+  st.timer = setInterval(() => {
+    if (!lesson || lesson.steps[si] !== s || !st.running) return clearInterval(st.timer);
+    $("feedback").textContent = `${secsLeft()}s · Score ${st.score}`;
+    if (secsLeft() <= 0) finishSpeed();
+  }, 200);
+}
+function speedAnswer(ok, m) {
+  const s = lesson.steps[si], want = st.items[st.i].ms[0];
+  noteStat(want, ok);
+  if (ok) {
+    st.score++; if (m != null) flash(m, "ok");
+    st.i++; if (st.i >= st.items.length - 2) st.items.push(...genItems({ ...s, count: 20 }));
+    drawStaff();
+  } else { st.wrong++; if (m != null) flash(m, "bad"); }
+  setFeedback(`${secsLeft()}s · Score ${st.score}`, ok ? "good" : "bad");
+}
+function finishSpeed() {
+  const s = lesson.steps[si];
+  clearInterval(st.timer); st.running = false; st.done = true;
+  const g = saved.games || (saved.games = {}), best = g[s.gameId] || 0;
+  if (saved.id && st.score > best) { g[s.gameId] = st.score; store(); }
+  const stars = st.score >= 20 ? 3 : st.score >= 12 ? 2 : 1; scores.push(stars);
+  setFeedback(`Time's up! You named ${st.score} notes. ${st.score > best && best ? "That's a new best!" : `Best: ${Math.max(best, st.score)}.`}`, "good");
+  speak("Time's up!");
+  checkBadges({ speed: st.score });
+  actions([{ label: "Play again", fn: () => { scores.pop(); renderStep(); } }, { label: "Done", cls: "primary grow", fn: nextStep }]);
+}
+function startEar() { Object.assign(st, { i: 0, wrong: 0, right: 0, tries: 0, running: true, done: false }); playEarNote(600); }
+function playEarNote(delay) {
+  const s = lesson.steps[si]; if (!st.running) return;
+  const m = st.items[st.i].ms[0];
+  clearTimeout(st.earT);
+  st.earT = setTimeout(() => { if (lesson && lesson.steps[si] === s && st.running) { tone(m, 1.1); setFeedback(`Note ${st.i + 1} of ${st.items.length}: play it back`, "info"); } }, delay);
+}
+function earHeard(m) {
+  if (!st.running) return;
+  const want = st.items[st.i].ms[0];
+  noteStat(want, m === want);
+  if (m === want) {
+    flash(m, "ok"); if (st.tries === 0) st.right++;
+    st.i++; st.tries = 0;
+    if (st.i >= st.items.length) return finishEar();
+    setFeedback(praise(), "good"); playEarNote(1100);
+  } else { st.wrong++; st.tries++; flash(m, "bad"); setFeedback("Not quite. Listen again.", "bad"); speak("Not quite. Listen again."); playEarNote(1400); }
+}
+function finishEar() {
+  const s = lesson.steps[si], n = st.items.length;
+  clearTimeout(st.earT); st.running = false; st.done = true;
+  const g = saved.games || (saved.games = {}), best = g[s.gameId] || 0;
+  if (saved.id && st.right > best) { g[s.gameId] = st.right; store(); }
+  const stars = st.right >= n * 0.8 ? 3 : st.right >= n * 0.5 ? 2 : 1; scores.push(stars);
+  const msg = stars === 3 ? "Excellent!" : stars === 2 ? "Nicely done!" : "You made it to the end!";
+  setFeedback(`${msg} ${st.right} of ${n} right on the first try.`, "good"); speak(msg);
+  checkBadges({ ear: st.right });
+  actions([{ label: "Play again", fn: () => { scores.pop(); renderStep(); } }, { label: "Done", cls: "primary grow", fn: nextStep }]);
+}
+
+// ---------- Stickers, celebrations, toasts ----------
+const BADGES = [
+  ["first-lesson", "🎈", "First lesson", "Finish your first lesson"],
+  ["first-song", "🎵", "First song", "Finish a song"],
+  ["three-stars", "⭐", "Superstar", "Get 3 stars"],
+  ["streak3", "🔥", "3-day streak", "Play 3 days in a row"],
+  ["streak7", "🌟", "7-day streak", "Play 7 days in a row"],
+  ["goal", "🎯", "Goal getter", "Reach your daily goal"],
+  ["goal7", "🏆", "Goal week", "Reach your goal on 7 days"],
+  ["rhythm", "🥁", "Rhythm star", "Finish the Rhythm lessons"],
+  ["right-hand", "✋", "Right hand hero", "Finish both right-hand units"],
+  ["left-hand", "🤚", "Left hand hero", "Finish both left-hand units"],
+  ["both-hands", "🙌", "Two hands", "Finish the Both hands unit"],
+  ["chords", "🎹", "Chord champ", "Finish Scales and chords"],
+  ["black-keys", "🖤", "Black-key master", "Finish the black-key lessons"],
+  ["note-master", "👑", "Note master", "Finish the whole course"],
+  ["perfect-time", "⏱️", "Perfect timing", "Score 100% in Play in time"],
+  ["warmup5", "☀️", "Warmed up", "Do 5 daily warm-ups"],
+  ["speed20", "⚡", "Speed reader", "Name 20 notes in Speed notes"],
+  ["ear8", "👂", "Super ears", "Get 8 or more in Copy the note"]
+];
+const unitDone = t => { const u = COURSE.find(x => x.title === t); return !!u && u.lessons.every(l => saved.done[l.id]); };
+function checkBadges(ev = {}) {
+  if (!saved.id) return;
+  const b = saved.badges || (saved.badges = {}), got = [];
+  const give = (id, cond) => { if (cond && !b[id]) { b[id] = Date.now(); got.push(id); } };
+  const games = Object.entries(saved.games || {});
+  give("first-lesson", LESSONS.some(l => saved.done[l.id]));
+  give("first-song", ev.song || Object.keys(saved.songs || {}).length > 0);
+  give("three-stars", ev.stars === 3 || Object.values(saved.done).some(d => d.stars === 3));
+  const n = streak(saved); give("streak3", n >= 3); give("streak7", n >= 7);
+  const gd = Object.keys(saved.goalDays || {}).length; give("goal", gd >= 1); give("goal7", gd >= 7);
+  give("rhythm", unitDone("Rhythm"));
+  give("right-hand", unitDone("Right hand: C D E F G") && unitDone("Right hand: A B C"));
+  give("left-hand", unitDone("Left hand: C D E F G") && unitDone("Left hand: A B C"));
+  give("both-hands", unitDone("Both hands"));
+  give("chords", unitDone("Scales and chords"));
+  give("black-keys", ["black-cd", "black-fga", "black-lh"].every(id => saved.done[id]));
+  give("note-master", !!saved.done.master);
+  give("perfect-time", !!ev.perfectTime);
+  give("warmup5", (saved.warmups || 0) >= 5);
+  give("speed20", ev.speed >= 20 || games.some(([k, v]) => k.startsWith("read") && v >= 20));
+  give("ear8", ev.ear >= 8 || games.some(([k, v]) => k.startsWith("ear") && v >= 8));
+  if (!got.length) return;
+  store();
+  const first = BADGES.find(x => x[0] === got[0]);
+  toast(`${first[1]} New sticker: ${first[2]}${got.length > 1 ? ` and ${got.length - 1} more` : ""}`);
+  celebrate();
+  setTimeout(() => speak("You earned a new sticker!"), 1400);
+}
+function renderStickers() {
+  const b = saved.badges || {}, n = Object.keys(b).length;
+  $("stickers-lead").textContent = n ? `${n} of ${BADGES.length} stickers collected. Keep going!` : "Play lessons, songs and games to collect stickers.";
+  $("stickers").innerHTML = BADGES.map(([id, em, name, how]) => `<div class="sticker ${b[id] ? "on" : "off"}"><span class="em">${em}</span><b>${name}</b><small>${b[id] ? "Collected " + new Date(b[id]).toLocaleDateString() : how}</small></div>`).join("");
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+}
+$("toast").addEventListener("click", () => { $("toast").hidden = true; if (view !== "lesson") show("stickers"); });
+function celebrate() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  [72, 76, 79, 84].forEach((m, i) => setTimeout(() => tone(m, 0.35, 0.45), i * 110));
+  const cv = $("confetti"), cx = cv.getContext("2d"), W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const cols = ["#fde047", "#3b82f6", "#10b981", "#ec4899", "#f97316", "#a78bfa"];
+  const bits = Array.from({ length: 130 }, () => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
+  const t0 = performance.now();
+  const step = now => {
+    const t = (now - t0) / 1000; cx.clearRect(0, 0, W, H);
+    if (t > 2.4) return;
+    bits.forEach(p => { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.a += 0.15; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.globalAlpha = Math.max(0, 1 - t / 2.4); cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); });
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ---------- App updates: offer a one-tap update when a new version is on the website ----------
+const APP_VERSION = "9";
+let updating = false;
+function offerUpdate(w) {
+  if (!w) return;
+  const check = () => { if (w.state === "installed" && navigator.serviceWorker.controller) {
+    $("update-bar").hidden = false;
+    $("update-go").onclick = () => { updating = true; $("update-go").textContent = "Updating…"; w.postMessage("skip"); setTimeout(() => location.reload(), 4000); };
+  } };
+  check(); w.addEventListener("statechange", check);
+}
+$("update-later").addEventListener("click", () => { $("update-bar").hidden = true; });
+
 // Test hook (only with ?pvtest in the address)
 if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; }, start: (i, k) => startLesson(i, k), speech: () => allSpeech(), voiceMissing: () => allSpeech().flatMap(t => (t.match(/[^.!?]+[.!?]*/g) || [t]).map(x => x.trim()).filter(Boolean)).filter(x => !voicePack || !voicePack[vkey(x)]), get voicePlaying() { return voicePlaying; } };
 // ---------- Start ----------
@@ -2244,7 +2620,16 @@ if (setupDone()) goWho(); else { setupStep = "welcome"; show("setup"); }
 applySound();
 loading.then(() => { if (data.active && data.profiles.some(p => p.id === data.active)) useProfile(data.active); });
 // Installed as an app on your own website: keep working offline
-if ("serviceWorker" in navigator && !framed && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && !framed && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    offerUpdate(reg.waiting);
+    reg.addEventListener("updatefound", () => offerUpdate(reg.installing));
+    const look = () => reg.update().catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });
+    setInterval(look, 30 * 60 * 1000);
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (updating) location.reload(); });
+}
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 }
 </script>
