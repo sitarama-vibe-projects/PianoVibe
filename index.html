@@ -500,7 +500,7 @@ details.unit .lesson { background: var(--bg); }
     <div class="card" id="step-card">
       <h3 id="step-title"></h3>
       <p class="say" id="step-text"></p>
-      <div class="morerow"><button class="more" id="step-more" hidden>More</button><button class="btn skiptalk" id="skip-talk" hidden aria-label="Skip the spoken instructions">⏭ Skip talk</button></div>
+      <div class="morerow"><button class="more" id="step-more" hidden>More</button><button class="btn skiptalk" id="skip-talk" hidden aria-label="Skip the spoken instructions">⏭ Skip Talk</button></div>
       <p class="tip" id="step-full" hidden></p>
       <p class="tip" id="step-tip" hidden></p>
       <svg class="pic" id="pic" role="img" hidden></svg>
@@ -1348,6 +1348,7 @@ function noteOn(m, src, vel = 0.7) {
   if (src === "mic" && micTest) { if (held[m]) return; held[m] = true; keyEl(m)?.classList.add("active"); micTestHeard(m); return; }
   if (src === "mic") m = micSnap(m);
   if (held[m]) return;
+  if (skipSayT && src !== "mic") { if (speechBusy()) hush(); cancelSkipSay(); }
   lastSrc = src;
   held[m] = (src === "touch" || src === "kb" || saved.opts.midisound && src === "midi") ? tone(m, 0, vel) || true : true;
   keyEl(m)?.classList.add("active");
@@ -1833,6 +1834,7 @@ function renderStep() {
   $("pic").toggleAttribute("hidden", !s.pic);
   if (s.pic) drawPic(s.pic);
   drawStaff(); markKeys();
+  cancelSkipSay();
   speak(s.title + ". " + s.text);
   showSkipTalk(s);
   $("main").scrollTop = 0;
@@ -1871,12 +1873,20 @@ function showSkipTalk(s) {
   b.onclick = () => skipTalk(s);
   skipTimer = setInterval(() => { if (!speechBusy() || !lesson || lesson.steps[si] !== s || view !== "lesson") { b.hidden = true; clearInterval(skipTimer); } }, 200);
 }
+let skipSayT = null;
 function skipTalk(s) {
   clearInterval(skipTimer); $("skip-talk").hidden = true;
   hush();
-  if ((s.type === "play" && st.timed) || s.type === "speed" || s.type === "ear") speak("Press Start when you're ready.");
-  else if (PLAY_STEPS.includes(s.type)) speak("Start playing!");
+  // Spoken cue only with a piano on the cable. With the microphone (or on-screen keys) skipping is silent,
+  // so the microphone starts listening again straight away.
+  if (midiState !== "connected") return;
+  // if the learner starts playing, the cue stops so it doesn't talk over them
+  if ((s.type === "play" && st.timed) || s.type === "speed" || s.type === "ear") speak("Talk skipped. Press Start when you're ready.");
+  else if (PLAY_STEPS.includes(s.type)) speak("Talk skipped. Start playing!");
+  else speak("Talk skipped.");
+  skipSayT = true;
 }
+const cancelSkipSay = () => { skipSayT = null; };
 // Phones on their side: Back and Try again move up into the top bar, where there's room
 const shortMq = window.matchMedia("(max-height: 500px)");
 function placeStepNav() {
@@ -1902,7 +1912,7 @@ function allSpeech() {
   const out = new Set(), add = t => out.add(t);
   [...LESSONS.flatMap(l => l.steps), ...SONGS.flatMap(g => song(g.title, g.str, g.pos))].forEach(s => add(s.title + ". " + s.text));
   PRAISE.forEach(add);
-  add("Start playing!"); add("Press Start when you're ready.");
+  add("Talk skipped."); add("Start playing!"); add("Press Start when you're ready.");
   for (let m = 48; m <= 84; m++) { add(`You know ${noteTitle(m)}.`); add(`That's ${noteTitle(m)}.`); add(`That's ${letterOf(m)}.`); }
   ["Excellent!", "Nicely done!", "You made it to the end!", "Excellent timing!", "Lesson complete!", "Song complete!", VOICE_TEST,
    "You earned a new sticker!", "Daily goal reached!", "Time's up!", "Warm-up complete!", "Not quite. Listen again."].forEach(add);
@@ -2886,7 +2896,7 @@ function celebrate() {
 }
 
 // ---------- App updates: offer a one-tap update when a new version is on the website ----------
-const APP_VERSION = "13";
+const APP_VERSION = "15";
 let updating = false;
 function offerUpdate(w) {
   if (!w) return;
