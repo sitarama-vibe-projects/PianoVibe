@@ -1327,6 +1327,11 @@ const framed = (() => { try { return window.top !== window.self; } catch (e) { r
 let mic = { on: false, stream: null, an: null, buf: null, timer: null, cur: null, cand: null, stable: 0, lastRms: 0, quiet: 0, floor: 0.004, calib: [], onAt: 0, error: "" };
 const micAllowed = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !framed;
 let micTest = null, kbBeforeTest = null;
+// Some phones and tablets hear every note slightly sharp or flat (for example when the microphone and the app use
+// different sample rates). The microphone test measures it, and every heard note is corrected by this many semitones.
+const MIC_SHIFT = "pianovibe_mic_shift";
+mic.shift = (() => { try { const v = +localStorage.getItem(MIC_SHIFT); return isFinite(v) && Math.abs(v) <= 6 ? v : 0; } catch (e) { return 0; } })();
+function setShift(v) { mic.shift = v; try { localStorage.setItem(MIC_SHIFT, String(v)); } catch (e) {} }
 const MIC_OK = "pianovibe_mic_ok";
 let midiState = "checking"; // checking | unsupported | blocked | none | connected
 let heardPiano = false, startFlow = true, connHelp = "", lastCheckText = "Looking for your piano…", view = "check";
@@ -2432,12 +2437,13 @@ function micTick() {
   const thr = mic.floor * (+$("mic-sens").value || 1);
   const last = mic.lastRms; mic.lastRms = rms;
   if (busy) return;
-  if (rms < thr * 0.6) { if (++mic.quiet >= 3 && mic.cur != null) { noteOff(mic.cur); mic.cur = null; } mic.cand = null; mic.stable = 0; return; }
+  if (rms < thr * 0.6) { if (++mic.quiet >= 3 && micTest) { micTest.lock = false; micTest.errs = []; } if (mic.quiet >= 3 && mic.cur != null) { noteOff(mic.cur); mic.cur = null; } mic.cand = null; mic.stable = 0; return; }
   mic.quiet = 0;
   if (rms < thr) return;
   const f = yin(mic.buf, ac.sampleRate);
   if (f < 0) return;
-  const mf = 69 + 12 * Math.log2(f / 440), m = Math.round(mf);
+  const raw = 69 + 12 * Math.log2(f / 440), mf = raw + (mic.shift || 0), m = Math.round(mf);
+  if (micTest && micTest.phase === "note") micTestPitch(raw, rms > last * 1.7);
   if (Math.abs(mf - m) > 0.4 || m < 36 || m > 96) return;
   if (m === mic.cand) mic.stable++; else { mic.cand = m; mic.stable = 1; }
   const attack = rms > last * 1.7 && now - mic.onAt > 150;
@@ -2489,7 +2495,8 @@ const MIC_WHERE = {
   48: "On your piano: the C one octave below Middle C, eight white keys to the left."
 };
 function startMicTest() {
-  micTest = { phase: "quiet", q: [], k: -1, tries: 0, octave: false, timer: null, nudge: null, quietFrom: performance.now() + 700 };
+  micTest = { phase: "quiet", q: [], k: -1, tries: 0, octave: false, timer: null, nudge: null, quietFrom: performance.now() + 700, errs: [], offs: [], lock: false, shifted: false };
+  mic.shift = 0;
   kbBeforeTest = kbRange; kbRange = [48, 72]; buildKeyboard();
   $("mic-test-intro").hidden = false;
   $("mic-test-step").textContent = "Step 1 of 4: Stay quiet";
@@ -2523,38 +2530,78 @@ function nextMicTarget() {
 }
 function micTestHeard(m) {
   if (!micTest || micTest.phase !== "note") return;
-  const [want, name] = MIC_TARGETS[micTest.k];
   $("mic-test-note").innerHTML = `${nameOf(m)}<small>heard</small>`;
-  const msg = $("mic-test-msg");
-  if (m === want || (m % 12 === want % 12 && Math.abs(m - want) === 12)) {
-    if (m !== want) micTest.octave = true;
-    msg.textContent = m === want ? `✓ That's ${name}.` : `✓ That's a C. The app heard it one octave off, which is normal for pianos; lessons correct for it.`;
-    msg.className = "feedback good"; flash(want, "ok");
-    clearTimeout(micTest.timer); clearTimeout(micTest.nudge);
-    micTest.phase = "wait";
-    micTest.timer = setTimeout(() => { if (micTest) nextMicTarget(); }, 1300);
-    return;
+  const [want, name] = MIC_TARGETS[micTest.k];
+  if (m % 12 === want % 12) {                       // heard right (any octave): pass straight away
+    const t = micTest, msg = $("mic-test-msg");
+    msg.textContent = `✓ That's ${name}.`; msg.className = "feedback good"; flash(want, "ok");
+    clearTimeout(t.timer); clearTimeout(t.nudge); t.lock = true; t.lockAt = performance.now();
+    t.phase = "wait"; t.timer = setTimeout(() => { if (micTest) nextMicTarget(); }, 1300);
   }
-  micTest.tries++;
+}
+// Collect the raw pitch of each press (distance from the wanted note, ignoring octaves), then judge it once it's steady
+function micTestPitch(raw, attack) {
+  const t = micTest; if (!t) return;
+  if (attack && performance.now() - (t.lockAt || 0) > 350) { t.lock = false; t.errs = []; }
+  if (t.lock) return;
+  const want = MIC_TARGETS[t.k][0];
+  let e = (want - raw) % 12; e = ((e + 18) % 12 + 12) % 12 - 6;      // -6 … +6 semitones
+  t.errs.push(e);
+  if (t.errs.length < 8) return;
+  const last = t.errs.slice(-8).sort((a, b) => a - b), mid = last.slice(1, 7);
+  if (mid[5] - mid[0] > 0.35) return;                                  // not steady yet
+  t.lock = true; t.lockAt = performance.now(); t.errs = [];
+  if (mid[5] - mid[0] > 0.2 && Math.abs(mid[2] - Math.round(mid[2])) > 0.25) return;  // a wobbly in-between pitch: wait for the next press
+  micTestJudge((mid[2] + mid[3]) / 2);
+}
+function micTestJudge(E) {
+  const t = micTest, [want, name] = MIC_TARGETS[t.k], msg = $("mic-test-msg");
+  const ok = text => {
+    msg.textContent = text; msg.className = "feedback good"; flash(want, "ok");
+    clearTimeout(t.timer); clearTimeout(t.nudge);
+    t.phase = "wait"; t.timer = setTimeout(() => { if (micTest) nextMicTarget(); }, 1300);
+  };
+  const off = E - (mic.shift || 0);
+  if (Math.abs(off) < 0.5) return ok(`✓ That's ${name}.`);
+  t.tries++; t.offs.push(E);
+  const same = t.offs.filter(x => Math.abs(x - E) < 0.25).length;
+  const steps = Math.round(-E), frac = Math.abs(E - Math.round(E)) > 0.25;
+  // A steady in-between offset can't come from pressing the wrong key: the device hears pitches sharp or flat. Correct it.
+  if (frac && Math.abs(E) < 3 && (same >= 2 || t.offs.length === 1)) {
+    setShift(E); t.shifted = true;
+    return ok(`✓ That's ${name}. This device hears notes slightly ${E < 0 ? "high" : "low"}, so PianoVibe has corrected for it. No need to change anything on the piano.`);
+  }
+  const heard = letterOf(((want + steps) % 12 + 12) % 12 + 60);
+  if (!frac && steps !== 0 && same >= 2) {
+    // A whole number of keys: could be the wrong key, the piano's Transpose, or the device. Ask before correcting.
+    const dir = steps > 0 ? "higher" : "lower", n = Math.abs(steps);
+    clearTimeout(t.nudge); t.phase = "ask";
+    return modal("Notes sound shifted", `Each time you play ${name}, the app hears ${said(heard)}, ${n} key${n > 1 ? "s" : ""} ${dir}. First check two things: you're pressing ${name} (${MIC_WHERE[want]}), and the piano's Transpose is set to 0. If both are right, PianoVibe can correct for it on this device.`, [
+      { label: "Try again", fn: () => { if (micTest) { t.phase = "note"; t.offs = []; t.lock = false; msg.textContent = `Play ${name}, the yellow key, and let it ring.`; msg.className = "feedback info"; } } },
+      { label: "Correct it", cls: "primary", fn: () => { if (micTest) { setShift(E); t.shifted = true; t.phase = "note"; ok(`✓ Corrected. The app now hears ${name} correctly.`); } } }
+    ]);
+  }
   msg.className = "feedback bad";
-  msg.textContent = micTest.tries >= 3
-    ? `Heard ${said(letterOf(m))}, not ${name}. The app is having trouble: move the device closer to the piano, make the room quieter, or change the sensitivity. Then play ${name} again.`
-    : `Heard ${said(letterOf(m))}. Play ${name}, the yellow key, and let it ring.`;
+  msg.textContent = t.tries >= 3
+    ? `Heard ${said(heard)}, not ${name}. Move the device closer to the piano, make the room quieter, or change the sensitivity. Then play ${name} again.`
+    : `Heard ${said(heard)}. Play ${name}, the yellow key, and let it ring.`;
 }
 function endMicTest(passed) {
   if (!micTest) return;
   clearTimeout(micTest.timer); clearTimeout(micTest.nudge);
   const octave = micTest.octave;
+  if (!passed) mic.shift = (() => { try { const v = +localStorage.getItem(MIC_SHIFT); return isFinite(v) ? v : 0; } catch (e) { return 0; } })();
   micTest = null;
   kbRange = kbBeforeTest; buildKeyboard();
   if (passed) {
+    setShift(mic.shift || 0);
     try { localStorage.setItem(MIC_OK, "1"); } catch (e) {}
     heardPiano = true;
     $("mic-test").hidden = false;
     $("mic-test-step").textContent = "Microphone test passed.";
     $("mic-test-intro").hidden = true; $("mic-test-hint").textContent = "";
     $("mic-test-note").innerHTML = "✓<small>The app heard every note correctly</small>";
-    $("mic-test-msg").textContent = octave ? "Some notes were heard an octave off. That's normal for pianos, and lessons correct for it." : "You're ready to play.";
+    $("mic-test-msg").textContent = mic.shift ? "PianoVibe corrected this device's pitch, so notes match your piano's keys. You're ready to play." : "You're ready to play.";
     $("mic-test-msg").className = "feedback good";
     $("mic-test-list").innerHTML = "";
     setMicUI(); $("mic-test").hidden = false;
@@ -2748,7 +2795,7 @@ function celebrate() {
 }
 
 // ---------- App updates: offer a one-tap update when a new version is on the website ----------
-const APP_VERSION = "10";
+const APP_VERSION = "11";
 let updating = false;
 function offerUpdate(w) {
   if (!w) return;
