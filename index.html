@@ -80,6 +80,7 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .track { flex: 1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
 .track i { display: block; height: 100%; background: var(--good); border-radius: 5px; transition: width 0.3s; }
 .card { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+#step-card { gap: 8px; padding: 16px 18px; }
 .card h3 { font-size: 1.25rem; line-height: 1.2; text-wrap: balance; }
 .card .say { font-size: 1.05rem; max-width: 62ch; }
 .card .tip { color: var(--muted); font-size: 0.92rem; }
@@ -87,9 +88,23 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .feedback.good { color: var(--good); } .feedback.bad { color: #fca5a5; } .feedback.info { color: var(--target); }
 .staff { width: 100%; height: 150px; display: block; background: var(--stage); border-radius: 10px; }
 .pic { width: 100%; max-width: 460px; height: auto; display: block; margin: 6px auto 2px; background: var(--stage); border-radius: 10px; }
-.stepnav { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.morerow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.morerow:not(:has(> :not([hidden]))) { display: none; }
+.skiptalk { min-height: 34px; padding: 5px 12px; font-size: 0.9rem; background: transparent; border: 1px solid var(--accent); color: var(--ink); }
+.footrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.footrow .actions { flex: 1 1 auto; order: 2; }
+.footrow .modebar { order: 1; margin: 0; }
+.stepnav { display: contents; }
+#step-back { order: 0; } #step-retry { order: 3; margin-left: auto; }
 .stepnav .btn { background: transparent; border: 1px solid var(--line); min-height: 38px; padding: 6px 14px; font-size: .92rem; }
 .stepnav .btn:disabled { opacity: .35; }
+/* Small screens: Back and Try again become compact icon buttons so the row doesn't wrap */
+@media (max-width: 480px), (max-height: 500px) {
+  .stepnav .lbl { display: none; }
+  .stepnav .btn { min-width: 40px; padding: 4px 10px; font-size: 1.15rem; line-height: 1; }
+  .footrow { gap: 8px; }
+  .footrow .modebar button, .footrow .modebar .btn { padding: 6px 10px; font-size: 0.85rem; white-space: nowrap; }
+}
 .mic-tog { white-space: nowrap; font-size: .9rem; }
 .mic-tog.on { background: #064e3b; color: #a7f3d0; animation: micpulse 1.8s infinite; }
 .dot.live { animation: micpulse 1.8s infinite; }
@@ -210,7 +225,8 @@ header .sound { margin-left: auto; }
 .chip span { overflow: hidden; text-overflow: ellipsis; }
 body.playing header { display: none; }
 body.nokeys .keyboard { display: none; }
-body.playing .keyboard { height: clamp(96px, 17vh, 160px); }
+body.playing .keyboard { height: clamp(90px, 15vh, 150px); }
+.actions:empty { display: none; }
 body.playing .player { max-width: 1100px; }
 body.playing .key.white { font-size: 0.72rem; padding-bottom: 6px; }
 body.playing .key .f { width: 22px; height: 22px; font-size: 0.8rem; margin-bottom: 4px; }
@@ -304,16 +320,35 @@ details.unit .lesson { background: var(--bg); }
   body.playing .key .f { width: 18px; height: 18px; font-size: 0.7rem; margin-bottom: 2px; }
   .player { gap: 8px; padding: 6px 12px 8px; }
   .pbar .btn, .pbar .icon-btn { min-height: 36px; height: 36px; padding-top: 4px; padding-bottom: 4px; }
-  #step-card { display: grid; grid-template-columns: minmax(210px, 0.9fr) 1.6fr; column-gap: 16px; row-gap: 6px; padding: 12px 14px; align-content: start; }
+  #step-card { display: grid; grid-template-columns: minmax(225px, 32%) 1fr; column-gap: 16px; row-gap: 6px; padding: 12px 14px; align-content: start; }
   #step-card > * { grid-column: 1; }
   #step-card > #staff, #step-card > #pic { grid-column: 2; grid-row: 1 / span 9; align-self: center; margin: 0; }
   #step-card h3 { font-size: 1.05rem; }
   #step-card .say { font-size: 0.95rem; }
   #step-card .actions .btn { min-height: 38px; padding: 6px 12px; }
+  #step-card .footrow .actions { flex: 0 1 auto; }
+  #step-card .actions .grow { flex: 0 0 auto; }
+  #step-card .feedback:empty { display: none; }
+  #step-card .feedback { font-size: 0.9rem; }
+  #step-card .modebar button, #step-card .modebar .btn { padding: 5px 9px; min-height: 34px; font-size: 0.85rem; }
+  #step-card .actions .btn { min-height: 34px; }
+  #step-card .more { margin: 0; }
   #step-tip { display: none; }
-  #step-more { justify-self: start; }
-  .stepnav { margin-top: 2px; }
+  .morerow { justify-self: start; }
+  .footrow { gap: 6px; }
+  .pbar #step-back, .pbar #step-retry { order: 0; margin-left: 0; height: 36px; min-height: 36px; }
+  .pbar .track { min-width: 60px; }
   .stepnav .btn { min-height: 32px; padding: 4px 10px; font-size: 0.85rem; }
+}
+@media (max-height: 400px) {
+  /* Very small phones on their side (iPhone SE): tighter text so the music still fits */
+  #step-card { padding: 8px 12px; row-gap: 4px; }
+  #step-card h3 { font-size: 0.95rem; }
+  #step-card .say { font-size: 0.85rem; }
+  #step-card .feedback { font-size: 0.8rem; }
+  .skiptalk, #step-card .actions .btn { min-height: 32px; padding: 4px 10px; font-size: 0.82rem; }
+  body.playing .keyboard { height: 21vh; min-height: 72px; }
+  .player { gap: 6px; padding: 4px 10px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -465,15 +500,14 @@ details.unit .lesson { background: var(--bg); }
     <div class="card" id="step-card">
       <h3 id="step-title"></h3>
       <p class="say" id="step-text"></p>
-      <button class="more" id="step-more" hidden>More</button>
+      <div class="morerow"><button class="more" id="step-more" hidden>More</button><button class="btn skiptalk" id="skip-talk" hidden aria-label="Skip the spoken instructions">⏭ Skip talk</button></div>
       <p class="tip" id="step-full" hidden></p>
       <p class="tip" id="step-tip" hidden></p>
       <svg class="pic" id="pic" role="img" hidden></svg>
       <svg class="staff" id="staff" role="img" aria-label="Music staff"></svg>
       <p class="feedback" id="feedback" aria-live="polite"></p>
-      <div class="modebar" id="modebar" hidden></div>
-      <div class="actions" id="step-actions"></div>
-      <div class="stepnav"><button class="btn" id="step-back">‹ Back</button><button class="btn" id="step-retry">↺ Try again</button></div>
+      <div class="footrow"><div class="modebar" id="modebar" hidden></div><div class="actions" id="step-actions"></div>
+      <div class="stepnav"><button class="btn" id="step-back" aria-label="Back" title="Back">‹<span class="lbl"> Back</span></button><button class="btn" id="step-retry" aria-label="Try again" title="Try again">↺<span class="lbl"> Try again</span></button></div></div>
     </div>
   </section>
 
@@ -1237,7 +1271,9 @@ function nextVoice() {
   const pr = el.play();
   if (pr && pr.catch) pr.catch(() => { voicePlaying = false; voiceQueue = []; });
 }
+let lastSaid = "";
 function speak(text, force) {
+  lastSaid = String(text);
   if (!force && (!saved.opts.voice || saved.opts.muted)) return;
   const parts = (String(text).match(/[^.!?]+[.!?]*/g) || [text]).map(t => t.trim()).filter(Boolean);
   const urls = parts.map(clipUrl);
@@ -1759,11 +1795,11 @@ function renderStep() {
     actions([{ label: "Next", cls: "primary grow", fn: nextStep }]);
   } else if (s.type === "find") {
     $("step-tip").textContent = s.note != null ? "Play the yellow key." : "Look for the groups of two black keys.";
-    actions([{ label: "Skip", cls: "grow", fn: nextStep }]);
+    actions([{ label: "Next ›", cls: "grow", fn: nextStep }]);
   } else if (s.type === "meet") {
     $("step-tip").textContent = "Play it 3 times to learn it.";
     setFeedback("0 of 3", "info");
-    actions([{ label: "Hear it", fn: () => demo(st.items) }, { label: "Skip", cls: "grow", fn: nextStep }]);
+    actions([{ label: "Hear it", fn: () => demo(st.items) }, { label: "Next ›", cls: "grow", fn: nextStep }]);
   } else if (s.type === "listen") {
     const lb = s.bpm ? 60 / s.bpm : 0;
     actions([{ label: "Play again", fn: () => demo(s.notes, s.backing, lb, s.metronome) }, { label: "Next", cls: "primary grow", id: "next-btn", fn: nextStep }]);
@@ -1798,6 +1834,7 @@ function renderStep() {
   if (s.pic) drawPic(s.pic);
   drawStaff(); markKeys();
   speak(s.title + ". " + s.text);
+  showSkipTalk(s);
   $("main").scrollTop = 0;
 }
 function shortText(s) {
@@ -1823,6 +1860,32 @@ function renderLetters() {
   });
   box.appendChild(wrap);
 }
+// "Skip talk": stop the spoken instructions and start playing straight away
+let skipTimer = null;
+const PLAY_STEPS = ["find", "meet", "drill", "play", "name"];
+function showSkipTalk(s) {
+  clearInterval(skipTimer);
+  const b = $("skip-talk");
+  b.hidden = !speechBusy();
+  if (b.hidden) return;
+  b.onclick = () => skipTalk(s);
+  skipTimer = setInterval(() => { if (!speechBusy() || !lesson || lesson.steps[si] !== s || view !== "lesson") { b.hidden = true; clearInterval(skipTimer); } }, 200);
+}
+function skipTalk(s) {
+  clearInterval(skipTimer); $("skip-talk").hidden = true;
+  hush();
+  if ((s.type === "play" && st.timed) || s.type === "speed" || s.type === "ear") speak("Press Start when you're ready.");
+  else if (PLAY_STEPS.includes(s.type)) speak("Start playing!");
+}
+// Phones on their side: Back and Try again move up into the top bar, where there's room
+const shortMq = window.matchMedia("(max-height: 500px)");
+function placeStepNav() {
+  const nav = document.querySelector(".stepnav"), row = document.querySelector(".footrow");
+  if (shortMq.matches) { if (nav.parentElement !== $("step-count").parentElement) $("step-count").before(nav); }
+  else if (nav.parentElement !== row) row.appendChild(nav);
+}
+placeStepNav();
+try { shortMq.addEventListener("change", placeStepNav); } catch (e) { shortMq.addListener && shortMq.addListener(placeStepNav); }
 function prevStep() { if (lesson && si > 0) { hush(); si--; renderStep(); } }
 $("step-back").addEventListener("click", prevStep);
 $("step-retry").addEventListener("click", () => { hush(); renderStep(); });
@@ -1839,6 +1902,7 @@ function allSpeech() {
   const out = new Set(), add = t => out.add(t);
   [...LESSONS.flatMap(l => l.steps), ...SONGS.flatMap(g => song(g.title, g.str, g.pos))].forEach(s => add(s.title + ". " + s.text));
   PRAISE.forEach(add);
+  add("Start playing!"); add("Press Start when you're ready.");
   for (let m = 48; m <= 84; m++) { add(`You know ${noteTitle(m)}.`); add(`That's ${noteTitle(m)}.`); add(`That's ${letterOf(m)}.`); }
   ["Excellent!", "Nicely done!", "You made it to the end!", "Excellent timing!", "Lesson complete!", "Song complete!", VOICE_TEST,
    "You earned a new sticker!", "Daily goal reached!", "Time's up!", "Warm-up complete!", "Not quite. Listen again."].forEach(add);
@@ -2032,9 +2096,11 @@ function drawStaff(playingIdx) {
   const s = lesson.steps[si], items = st.items || [];
   const clef = clefFor(s, items);
   // The staff is what learners read, so it gets the room: bigger on big screens, compact on phones on their side
-  const vh = window.innerHeight, short = vh < 500;
-  let g = short ? (vh >= 400 ? 14 : 12) : wide.matches ? (vh >= 860 ? 22 : vh >= 700 ? 18 : 15) : (vh >= 800 ? 17 : 14);
-  if (clef === "grand") g = Math.round(g * (short ? 0.72 : 0.8));
+  // Size the staff to the screen: about 38% of the window's height, but never too wide for the notes to fit
+  const vh = window.innerHeight, short = vh < 500, Wbox = svg.clientWidth || 600;
+  let g = short ? (vh >= 400 ? 16 : 13) : Math.max(12, Math.min(28, vh * 0.38 / 11.2, Wbox / (wide.matches ? 26 : 22)));
+  if (clef === "grand") g *= short ? 0.64 : wide.matches ? 0.56 : 0.76;
+  g = Math.round(g);
   const top = Math.round(g * 3);
   const Tb = top + 4 * g;                               // treble bottom line (E4)
   const Bb = clef === "grand" ? Tb + 8 * g : Tb;        // bass bottom line (G2)
@@ -2820,7 +2886,7 @@ function celebrate() {
 }
 
 // ---------- App updates: offer a one-tap update when a new version is on the website ----------
-const APP_VERSION = "12";
+const APP_VERSION = "13";
 let updating = false;
 function offerUpdate(w) {
   if (!w) return;
@@ -2833,7 +2899,7 @@ function offerUpdate(w) {
 $("update-later").addEventListener("click", () => { $("update-bar").hidden = true; });
 
 // Test hook (only with ?pvtest in the address)
-if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; }, start: (i, k) => startLesson(i, k), speech: () => allSpeech(), voiceMissing: () => allSpeech().flatMap(t => (t.match(/[^.!?]+[.!?]*/g) || [t]).map(x => x.trim()).filter(Boolean)).filter(x => !voicePack || !voicePack[vkey(x)]), get voicePlaying() { return voicePlaying; } };
+if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; }, start: (i, k) => startLesson(i, k), speech: () => allSpeech(), voiceMissing: () => allSpeech().flatMap(t => (t.match(/[^.!?]+[.!?]*/g) || [t]).map(x => x.trim()).filter(Boolean)).filter(x => !voicePack || !voicePack[vkey(x)]), get voicePlaying() { return voicePlaying; }, get lastSaid() { return lastSaid; } };
 // ---------- Start ----------
 buildKeyboard();
 setMicUI();
