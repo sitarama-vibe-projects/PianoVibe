@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PianoVibe</title>
-<meta name="claude:search" content="A step-by-step beginner piano course in the style of Simply Piano. Each lesson talks you through posture, finger numbers and finding notes, plays the tune for you, then waits on a music staff while you play each note on screen or on a real piano connected by MIDI cable. Dark app with an on-screen keyboard, stars per lesson and a freeplay mode.">
+<meta name="claude:search" content="A step-by-step beginner piano course. Each lesson talks you through posture, finger numbers and finding notes, plays the tune for you, then waits on a music staff while you play each note on screen or on a real piano connected by MIDI cable. Dark app with an on-screen keyboard, stars per lesson and a freeplay mode.">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,8 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&display=swap">
+<link rel="preload" href="fonts/NotoMusic-music.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Layout: one-screen app. Header with tabs, a scrolling middle (course map, lesson player, freeplay, setup), piano pinned to the bottom. One dark look by design. */
 :root {
@@ -178,7 +177,11 @@ h2 { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .icon-btn .x, .icon-btn.off .w { display: none; }
 .icon-btn.off .x { display: inline; }
 .icon-btn.off { color: var(--muted); background: var(--stage); }
+/* Music symbols font, bundled with the app (Noto Music, SIL Open Font License 1.1, see fonts/OFL.txt) */
+@font-face { font-family: "Noto Music"; src: url("fonts/NotoMusic-music.woff2") format("woff2"); font-display: swap; }
 .credit { color: var(--muted); font-size: 0.8rem; margin-top: 10px; }
+.credits p { color: var(--muted); font-size: 0.85rem; margin: 6px 0; line-height: 1.45; }
+.credits a { color: var(--accent); }
 .lvl { display: inline-block; font-size: 0.75rem; font-weight: 800; padding: 3px 10px; border-radius: 10px; margin-right: 8px; vertical-align: middle; }
 .lvl.Easy { background: rgba(16,185,129,0.2); color: #6ee7b7; } .lvl.Medium { background: rgba(250,204,21,0.18); color: var(--gold); } .lvl.Hard { background: rgba(239,68,68,0.2); color: #fca5a5; }
 .song-best { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
@@ -559,8 +562,15 @@ details.unit .lesson { background: var(--bg); }
       <div class="row"><span>Restore progress<small>Load a backup file or text</small></span><button class="btn" id="import-btn">Import</button><input type="file" id="import-file" accept=".json,application/json,text/plain" hidden></div>
       <div class="row"><span>Reset progress<small id="reset-sub">For the learner playing now</small></span><button class="btn" id="reset">Reset</button></div>
       <div class="row"><span>Daily goal<small id="goal-sub">Minutes of practice each day</small></span><select id="opt-goal" class="input voice-sel"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></div>
-      <p class="credit">Piano sound: Salamander Grand Piano by Alexander Holm, CC BY 3.0. Voice: Kokoro "Heart", Apache 2.0.</p>
-      <p class="credit">Version <span id="app-ver"></span></p>
+    </div>
+    <div class="panel credits" id="credits">
+      <h3>Credits and privacy</h3>
+      <p><b>Piano sound:</b> <a href="https://github.com/sfzinstruments/SalamanderGrandPiano" target="_blank" rel="noopener">Salamander Grand Piano V3</a> by Alexander Holm, licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Changes: a selection of notes, converted to MP3.</p>
+      <p><b>Voice:</b> recorded with the <a href="https://github.com/hexgrad/kokoro" target="_blank" rel="noopener">Kokoro</a> text-to-speech model, voice "Heart" (<a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>).</p>
+      <p><b>Music symbols:</b> <a href="https://github.com/notofonts/music" target="_blank" rel="noopener">Noto Music</a> font, © The Noto Project Authors, <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License 1.1</a>. Trimmed to the symbols the app uses.</p>
+      <p><b>Songs:</b> traditional tunes and classical pieces in the public domain, arranged for this app. Lessons, background music and artwork are original.</p>
+      <p><b>Privacy:</b> no accounts, no ads and no tracking. Progress is saved only on this device. The microphone is used only while listening is on, and its sound never leaves the device.</p>
+      <p class="credit">PianoVibe version <span id="app-ver"></span></p>
     </div>
   </section>
 </main>
@@ -2896,7 +2906,7 @@ function celebrate() {
 }
 
 // ---------- App updates: offer a one-tap update when a new version is on the website ----------
-const APP_VERSION = "15";
+const APP_VERSION = "16";
 let updating = false;
 function offerUpdate(w) {
   if (!w) return;

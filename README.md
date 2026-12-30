@@ -165,7 +165,7 @@ Open the link, connect your piano with a USB cable, and press any key. The app f
 
 ## 🔐 Privacy
 
-There are no accounts, no ads and no sign-up. Each learner's progress is stored only on their own device. The microphone is used only while listening is switched on, and the **Stop listening** button turns it off at any time.
+There are no accounts, no ads, no tracking and no sign-up. Each learner's progress is stored only on their own device. The microphone is used only while listening is switched on, its sound is analysed on the device and never sent anywhere, and the **Stop listening** button turns it off at any time. Everything the app needs, including the music-symbols font, comes from this site, so it makes no requests to other services.
 
 ---
 
@@ -177,8 +177,11 @@ There are no accounts, no ads and no sign-up. Each learner's progress is stored 
 | `voice.json` | Recorded voice for every instruction |
 | `samples/` | Piano sounds |
 | `sw.js` | Offline support and updates |
+| `fonts/` | Music-symbols font (Noto Music) and its license |
 | `manifest.webmanifest`, `icons/` | App name and icons for installing |
 | `docs/images/` | Pictures used in this README |
+| `THIRD_PARTY_NOTICES.md` | Licenses of the piano sound, voice and font |
+| `ROADMAP.md` | Ideas for future versions |
 
 **Publishing an update:** upload the new files to this repository, and make sure the version in `sw.js` (`pianovibe-vN`) has a new number. Installed copies then show the **Update** banner.
 
@@ -186,8 +189,17 @@ There are no accounts, no ads and no sign-up. Each learner's progress is stored 
 
 ## 🙏 Credits
 
-- 🎹 **Piano sound:** [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm (CC BY 3.0)
-- 🗣️ **Voice:** generated with the [Kokoro](https://github.com/hexgrad/kokoro) text-to-speech model, voice "Heart" (Apache 2.0)
-- 🎼 **Music symbols:** [Noto Music](https://fonts.google.com/noto/specimen/Noto+Music) font (SIL Open Font License)
+- 🎹 **Piano sound:** [Salamander Grand Piano V3](https://github.com/sfzinstruments/SalamanderGrandPiano) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). A selection of notes, converted to MP3.
+- 🗣️ **Voice:** recorded with the [Kokoro](https://github.com/hexgrad/kokoro) text-to-speech model, voice "Heart" ([Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)).
+- 🎼 **Music symbols:** [Noto Music](https://github.com/notofonts/music) font, © The Noto Project Authors, [SIL Open Font License 1.1](fonts/OFL.txt). Trimmed to the symbols the app uses.
+- 🎶 **Songs:** traditional tunes and classical pieces in the public domain, arranged for PianoVibe.
+
+Full details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Product names such as iPhone, iPad, Chrome and Android are trademarks of their owners and are mentioned only to explain compatibility. PianoVibe is not affiliated with any of them, or with any other piano-learning app.
+
+---
+
+## 📄 License
+
+Copyright © 2026 sitarama-vibe-projects. **All rights reserved.** You're welcome to use the app for your own learning. Copying, changing or redistributing PianoVibe needs written permission; see [LICENSE](LICENSE). The piano sound, voice and font keep their own licenses, listed above.
 
 <p align="center"><sub>Made with ❤️ for every kid (and grown-up) who ever wanted to play the piano.</sub></p>
