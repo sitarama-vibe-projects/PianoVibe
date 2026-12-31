@@ -292,6 +292,11 @@ details.unit .lesson { background: var(--bg); }
 .game-group { margin-top: 18px; }
 .game-group h3 { font-size: 1.05rem; }
 .game-group p { color: var(--muted); font-size: 0.9rem; margin: 2px 0 8px; }
+.noise-bar { position: fixed; left: 0; right: 0; margin: 0 auto; width: max-content; z-index: 45; display: flex; align-items: center; gap: 8px; background: #422006; color: #fde68a; border: 2px solid #f59e0b; border-radius: 14px; padding: 6px 8px 6px 14px; font-weight: 700; font-size: 0.92rem; box-shadow: 0 8px 24px rgba(0,0,0,0.35); max-width: calc(100% - 20px); }
+.noise-bar span { flex: 1 1 auto; }
+.noise-bar .btn { flex: 0 0 auto; min-height: 34px; padding: 4px 12px; background: #f59e0b; color: #1c1917; border: 0; }
+.noise-bar .icon-btn { width: 34px; height: 34px; background: transparent; color: #fde68a; font-size: 1rem; }
+@media (max-width: 480px), (max-height: 500px) { .noise-bar { font-size: 0.8rem; padding: 4px 6px 4px 10px; } }
 .update-bar { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 60; background: var(--panel); border: 2px solid var(--accent); border-radius: 14px; padding: 10px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
 .update-bar span { flex: 1; min-width: 160px; font-weight: 700; }
 .update-bar .btn { padding: 8px 14px; min-height: 40px; }
@@ -575,6 +580,7 @@ details.unit .lesson { background: var(--bg); }
   </section>
 </main>
 
+<div class="noise-bar" id="noise-bar" role="status" hidden><span>🔊 It's noisy here. The app may miss some notes.</span><button class="btn" id="noise-tips">Tips</button><button class="icon-btn" id="noise-x" aria-label="Hide this message">✕</button></div>
 <div class="keyboard" id="keyboard" aria-label="Piano keyboard"></div>
 <div class="update-bar" id="update-bar" hidden><span>A new version of PianoVibe is ready.</span><button class="btn" id="update-later">Later</button><button class="btn primary" id="update-go">Update</button></div>
 <div class="toast" id="toast" hidden></div>
@@ -1394,6 +1400,9 @@ const framed = (() => { try { return window.top !== window.self; } catch (e) { r
 let mic = { on: false, stream: null, an: null, buf: null, timer: null, cur: null, cand: null, stable: 0, lastRms: 0, quiet: 0, floor: 0.004, calib: [], onAt: 0, error: "" };
 const micAllowed = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !framed;
 let micTest = null, kbBeforeTest = null;
+// Noise check settings (see "Noise check" below)
+const NOISE = { win: 160, loud: 0.012, ambient: 0.015, unpitched: 0.4, banner: 4000, popup: 15000, quietHide: 2000, cooldown: 300000, show: 5000, snooze: 120000 };
+const noise = { frames: [], n: 0, noisy: false, since: 0, quietSince: 0, heardAt: 0, lastF: -1, snoozeUntil: 0, popupAt: -1e9, banner: false, popupOpen: false };
 // Some phones and tablets hear every note slightly sharp or flat (for example when the microphone and the app use
 // different sample rates). The microphone test measures it, and every heard note is corrected by this many semitones.
 const MIC_SHIFT = "pianovibe_mic_shift";
@@ -2495,6 +2504,7 @@ async function startMic() {
     const an = ac.createAnalyser(); an.fftSize = 2048;
     ac.createMediaStreamSource(stream).connect(an);
     Object.assign(mic, { on: true, stream, an, buf: new Float32Array(an.fftSize), cur: null, cand: null, stable: 0, calib: [], floor: 0.004, error: "" });
+    noiseReset(); noise.heardAt = performance.now();
     mic.timer = setInterval(micTick, 25);
     try { localStorage.setItem(MIC_PREF, "1"); } catch (e) {}
     if (view === "setup" || !localStorage.getItem(MIC_OK)) startMicTest();
@@ -2503,6 +2513,7 @@ async function startMic() {
   setMicUI(); updateCheck(); applySound();
 }
 function stopMic() {
+  noiseReset();
   endMicTest(false);
   clearInterval(mic.timer);
   if (mic.stream) mic.stream.getTracks().forEach(t => t.stop());
@@ -2539,7 +2550,10 @@ function micTick() {
     micTest.q.push(rms);
     const left = Math.ceil((80 - micTest.q.length) / 40);
     $("mic-test-note").innerHTML = `Shh… ${Math.max(1, left)}<small>Measuring how quiet the room is</small>`;
-    if (micTest.q.length >= 80) { const c = [...micTest.q].sort((x, y) => x - y); mic.floor = Math.max(0.004, c[Math.floor(c.length * 0.75)] * 2.5); mic.calib = c; nextMicTarget(); }
+    if (micTest.q.length >= 80) {
+      const c = [...micTest.q].sort((x, y) => x - y); mic.floor = Math.max(0.004, c[Math.floor(c.length * 0.75)] * 2.5); mic.calib = c; nextMicTarget();
+      if (c[Math.floor(c.length * 0.5)] > NOISE.ambient) { $("mic-test-msg").className = "feedback info"; $("mic-test-msg").textContent = "Heads up: it's noisy here, so the app may miss some notes. A quieter spot works best."; }
+    }
     return;
   }
   if (mic.calib.length < 40) { mic.calib.push(rms); if (mic.calib.length === 40) { const c = [...mic.calib].sort((x, y) => x - y); mic.floor = Math.max(0.004, c[20] * 2.5); } }
@@ -2548,10 +2562,11 @@ function micTick() {
   const thr = mic.floor * (+$("mic-sens").value || 1);
   const last = mic.lastRms; mic.lastRms = rms;
   if (busy) return;
+  noiseFrame(rms, rms >= Math.min(thr, NOISE.loud) ? yin(mic.buf, ac.sampleRate) : -1);
   if (rms < thr * 0.6) { if (++mic.quiet >= 3 && micTest) { micTest.lock = false; micTest.errs = []; } if (mic.quiet >= 3 && mic.cur != null) { noteOff(mic.cur); mic.cur = null; } mic.cand = null; mic.stable = 0; return; }
   mic.quiet = 0;
   if (rms < thr) return;
-  const f = yin(mic.buf, ac.sampleRate);
+  const f = noise.lastF;
   if (f < 0) return;
   const raw = 69 + 12 * Math.log2(f / 440), mf = raw + (mic.shift || 0), m = Math.round(mf);
   if (micTest && micTest.phase === "note") micTestPitch(raw, rms > last * 1.7);
@@ -2562,8 +2577,60 @@ function micTick() {
     if (mic.cur != null) noteOff(mic.cur);
     mic.cur = micSnap(m); mic.onAt = now;
     noteOn(m, "mic", Math.min(1, rms * 8));
+    noise.heardAt = now;
   }
 }
+// ---------- Noise check: warn when the room is too noisy for the microphone to pick out piano notes ----------
+// Looks at the last 4 seconds (ignoring the app's own sounds). It's "noisy" when most loud sound has no clear pitch
+// (talking, a vacuum, a TV), or when even the quiet moments are loud (steady background noise).
+// After ~4 s of noise a small banner appears; after ~15 s with no notes getting through, a popup offers help.
+function noiseFrame(rms, f) {
+  noise.lastF = f;
+  // A piano note holds a rock-steady pitch; talking and other noise wobble or have no pitch at all
+  const mf = f > 0 ? 69 + 12 * Math.log2(f / 440) : null;
+  noise.steady = mf != null && noise.prevMf != null && Math.abs(mf - noise.prevMf) < 0.08 ? (noise.steady || 0) + 1 : 0;
+  noise.prevMf = mf;
+  const pitched = noise.steady >= 2;
+  noise.frames.push({ rms, loud: rms >= NOISE.loud, pitched });
+  if (noise.frames.length > NOISE.win) noise.frames.shift();
+  if (++noise.n % 10 || noise.frames.length < NOISE.win / 2 || micTest) return;
+  const fr = noise.frames, loud = fr.filter(x => x.loud);
+  const unpitchedShare = loud.length >= 20 ? loud.filter(x => !x.pitched).length / fr.length : 0;
+  const bg = fr.filter(x => !x.pitched).map(x => x.rms).sort((a, b) => a - b);
+  const ambient = bg.length >= 40 ? bg[Math.floor(bg.length * 0.2)] : 0;
+  noise.share = unpitchedShare; noise.ambientLevel = ambient;
+  noiseState(unpitchedShare > NOISE.unpitched || ambient > NOISE.ambient, performance.now());
+}
+function noiseState(isNoisy, now) {
+  if (isNoisy) { if (!noise.noisy) { noise.noisy = true; noise.since = now; } noise.quietSince = 0; }
+  else if (noise.noisy) { if (!noise.quietSince) noise.quietSince = now; if (now - noise.quietSince >= NOISE.quietHide) { noise.noisy = false; hideNoiseBar(); } }
+  if (!noise.noisy) return;
+  const dur = now - noise.since;
+  if (dur >= NOISE.banner && now >= noise.snoozeUntil) showNoiseBar();
+  const missing = now - noise.heardAt >= NOISE.popup;
+  if (dur >= NOISE.popup && missing && now - noise.popupAt >= NOISE.cooldown && $("modal").hidden && !(st && st.running)) noisePopup(now);
+}
+function showNoiseBar() {
+  if (noise.banner || !$("modal").hidden) return;
+  noise.banner = true;
+  const b = $("noise-bar"), k = $("keyboard");
+  b.style.bottom = ((k && !k.hidden && k.offsetHeight) ? k.offsetHeight + 10 : 16) + "px";
+  b.hidden = false;
+  // not sticky: it hides itself after 5 seconds and stays away for 2 minutes, as if ✕ was tapped
+  clearTimeout(noise.hideT);
+  noise.hideT = setTimeout(() => { noise.snoozeUntil = performance.now() + NOISE.snooze; hideNoiseBar(); }, NOISE.show);
+}
+function hideNoiseBar() { clearTimeout(noise.hideT); noise.banner = false; $("noise-bar").hidden = true; }
+function noiseReset() { noise.frames = []; noise.noisy = false; noise.since = 0; noise.quietSince = 0; hideNoiseBar(); }
+function noisePopup(now) {
+  noise.popupAt = now; hideNoiseBar();
+  modal("Too much noise", "The microphone can't hear your piano clearly because there's a lot of other sound around. Try this: ask others to talk quietly or turn off the TV, move the phone or tablet closer to the piano, and play each key firmly. Then test the microphone again so it gets used to the room.", [
+    { label: "Keep trying" },
+    { label: "Test microphone", cls: "primary", fn: () => { noiseReset(); openSetup("mic", true); setTimeout(() => { if (mic.on) startMicTest(); }, 50); } }
+  ]);
+}
+$("noise-x").addEventListener("click", () => { noise.snoozeUntil = performance.now() + NOISE.snooze; hideNoiseBar(); });
+$("noise-tips").addEventListener("click", () => noisePopup(performance.now()));
 // Pianos often fool pitch detection by an octave: in a lesson, snap to the note the learner is meant to play
 function micSnap(m) {
   if (!lesson) return m;
@@ -2906,7 +2973,7 @@ function celebrate() {
 }
 
 // ---------- App updates: offer a one-tap update when a new version is on the website ----------
-const APP_VERSION = "16";
+const APP_VERSION = "18";
 let updating = false;
 function offerUpdate(w) {
   if (!w) return;
@@ -2919,7 +2986,7 @@ function offerUpdate(w) {
 $("update-later").addEventListener("click", () => { $("update-bar").hidden = true; });
 
 // Test hook (only with ?pvtest in the address)
-if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; }, start: (i, k) => startLesson(i, k), speech: () => allSpeech(), voiceMissing: () => allSpeech().flatMap(t => (t.match(/[^.!?]+[.!?]*/g) || [t]).map(x => x.trim()).filter(Boolean)).filter(x => !voicePack || !voicePack[vkey(x)]), get voicePlaying() { return voicePlaying; }, get lastSaid() { return lastSaid; } };
+if (location.search.includes("pvtest")) window.__pv = { get st() { return st; }, get step() { return lesson && lesson.steps[si]; }, get li() { return li; }, get lessons() { return LESSONS; }, get data() { return data; }, get now() { return ac ? ac.currentTime : 0; }, start: (i, k) => startLesson(i, k), speech: () => allSpeech(), voiceMissing: () => allSpeech().flatMap(t => (t.match(/[^.!?]+[.!?]*/g) || [t]).map(x => x.trim()).filter(Boolean)).filter(x => !voicePack || !voicePack[vkey(x)]), get voicePlaying() { return voicePlaying; }, get lastSaid() { return lastSaid; }, get noise() { return noise; } };
 // ---------- Start ----------
 buildKeyboard();
 setMicUI();
